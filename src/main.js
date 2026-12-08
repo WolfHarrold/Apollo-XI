@@ -1,0 +1,739 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N } from './terrain.js';
+
+const $ = (id) => document.getElementById(id);
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const LADDER = Math.PI * 0.5; // updated after LM inspection (+Z)
+
+// ---------- renderer ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
+renderer.setPixelRatio(pixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.00005, 300000);
+
+// ---------- lighting ----------
+const SUN_EL = THREE.MathUtils.degToRad(19), SUN_AZ = THREE.MathUtils.degToRad(-12);
+const sunDir = new THREE.Vector3(Math.cos(SUN_EL) * Math.cos(SUN_AZ), Math.sin(SUN_EL), Math.cos(SUN_EL) * Math.sin(SUN_AZ)).normalize();
+const sun = new THREE.DirectionalLight(0xfff6ea, 4.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 2048 : 4096, isTouch ? 2048 : 4096);
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0x2a3448, 0x9a9080, 0.5)); // earthshine above, sunlit-regolith bounce below
+const cabin = new THREE.PointLight(0xffe2b8, 3.0, 2.3, 1.5);
+scene.add(cabin);
+
+// ---------- footprints ----------
+const FP = buildFootprints(LADDER);
+const pcTex = new THREE.DataTexture(FP.cells, PC_N, PC_N, THREE.RGBAFormat, THREE.FloatType);
+pcTex.needsUpdate = true;
+const plTex = new THREE.DataTexture(FP.plist, FP.W, FP.H, THREE.RGBAFormat, THREE.FloatType);
+plTex.needsUpdate = true;
+
+// ---------- static sun shadow (LM + CM), rendered once ----------
+const SS_SIZE = 2048, SS_EXT = 45;
+const ssRT = new THREE.WebGLRenderTarget(SS_SIZE, SS_SIZE);
+ssRT.depthTexture = new THREE.DepthTexture(SS_SIZE, SS_SIZE);
+ssRT.depthTexture.type = THREE.UnsignedIntType;
+const ssCam = new THREE.OrthographicCamera(-SS_EXT, SS_EXT, SS_EXT, -SS_EXT, 1, 400);
+ssCam.position.copy(sunDir).multiplyScalar(200).add(new THREE.Vector3(-8, 0, 6));
+ssCam.lookAt(-8, 0, 6);
+ssCam.layers.set(2);
+const ssMat = new THREE.Matrix4();
+const shared = {
+  uCam: { value: new THREE.Vector3() },
+  uAlt: { value: 1 },
+  uPC: { value: pcTex },
+  uPL: { value: plTex },
+  uSSMap: { value: ssRT.depthTexture },
+  uSSMat: { value: ssMat },
+  uSSOn: { value: 0 },
+};
+const SS_GLSL = /* glsl */`
+uniform sampler2D uSSMap; uniform mat4 uSSMat; uniform float uSSOn;
+float staticShadow(vec3 wp){
+  if (uSSOn < 0.5) return 1.0;
+  vec4 c = uSSMat * vec4(wp, 1.0);
+  vec3 sc = c.xyz / c.w * 0.5 + 0.5;
+  if (sc.x < 0.0 || sc.y < 0.0 || sc.x > 1.0 || sc.y > 1.0 || sc.z > 1.0) return 1.0;
+  float s = 0.0; vec2 tx = vec2(1.0 / ${SS_SIZE}.0);
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+    s += step(sc.z - 0.00012, texture(uSSMap, sc.xy + vec2(i, j) * tx).r);
+  return s / 9.0;
+}
+`;
+function patchStatic(mat, instanced) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uSSMap: shared.uSSMap, uSSMat: shared.uSSMat, uSSOn: shared.uSSOn });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW;')
+      .replace('#include <project_vertex>', `#include <project_vertex>\n vec4 swp = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n swp = instanceMatrix * swp;\n #endif\n vSW = (modelMatrix * swp).xyz;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW;\n' + SS_GLSL)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ float ssh = staticShadow(vSW); reflectedLight.directDiffuse *= ssh; reflectedLight.directSpecular *= ssh; }');
+  };
+  mat.customProgramCacheKey = () => 'static' + (instanced ? 'i' : '');
+}
+
+const dbg = { terrCast: true };
+// ---------- terrain clipmap ----------
+const N = 64, NL = 18;
+const grid = new THREE.PlaneGeometry(N, N, N, N);
+grid.rotateX(-Math.PI / 2);
+const levels = [];
+const soilColor = new THREE.Color(0.50, 0.485, 0.46);
+function makeTerrainMaterial(L, depth) {
+  const u = { uCenter: { value: new THREE.Vector2() }, uSpacing: { value: 1 }, uInnerCenter: { value: new THREE.Vector2() }, uInnerHalf: { value: 0 } };
+  const mat = depth
+    ? new THREE.MeshDepthMaterial()
+    : new THREE.MeshStandardMaterial({ color: soilColor, roughness: 0.97, metalness: 0 });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, shared, u);
+    const head = GLSL_COMMON + `
+uniform vec2 uCenter; uniform float uSpacing; uniform vec2 uInnerCenter; uniform float uInnerHalf;
+varying vec2 vWxz; varying vec2 vGrad; varying float vAlb; varying float vDv; varying vec3 vSW;
+`;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + head)
+      .replace('#include <begin_vertex>', /* glsl */`
+  vec2 wxz = uCenter + position.xz * uSpacing;
+  float dv = lodDist(wxz);
+  float alb;
+  vec3 HG = terrainH(wxz, dv, alb);
+  float wp = lodw(0.08, dv);
+  if (wp > 0.0) { gTreadW = lodw(0.03, dv); vec3 P = printsH(wxz); HG += wp * P; alb *= 1.0 - clamp(-P.x / 0.025, 0.0, 1.0) * 0.12 * wp; }
+  vec2 rq = wxz - uCam.xz;
+  float curv = dot(rq, rq) / ${(2 * MOON_R).toFixed(1)};
+  vec3 transformed = vec3(position.x * uSpacing, HG.x - curv, position.z * uSpacing);
+  vWxz = wxz; vGrad = HG.yz; vAlb = alb; vDv = dv;
+  vSW = vec3(wxz.x, HG.x, wxz.y);
+`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + head + SS_GLSL)
+      .replace('void main() {', /* glsl */`void main() {
+  bool inOv = false;
+  if (uInnerHalf > 0.0) {
+    vec2 dd = abs(vWxz - uInnerCenter); float m = max(dd.x, dd.y);
+    if (m < uInnerHalf - uSpacing) discard;
+    inOv = m < uInnerHalf;
+  }
+`);
+    if (!depth) {
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <logdepthbuf_fragment>', '#include <logdepthbuf_fragment>\n#if defined( USE_LOGARITHMIC_DEPTH_BUFFER )\n if (inOv) gl_FragDepth += 2e-5;\n#endif')
+        .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+  float dfr = length(vSW - cameraPosition);
+  // grain speckle
+  float cs = 0.0011;
+  float sp = noised(vWxz / cs, 4242u).x * 0.45 + noised(vWxz / (cs * 0.37), 4244u).x * 0.25;
+  float wsp = 1.0 - smoothstep(cs * 120.0, cs * 260.0, dfr);
+  float cs2 = 0.009; float sp2 = noised(vWxz / cs2, 4343u).x;
+  float wsp2 = 1.0 - smoothstep(cs2 * 120.0, cs2 * 260.0, dfr);
+  diffuseColor.rgb *= vAlb * (1.0 + sp * 0.5 * wsp) * (1.0 + sp2 * 0.12 * wsp2);
+`)
+        .replace('#include <normal_fragment_begin>', /* glsl */`
+  float faceDirection = 1.0;
+  vec2 G = vGrad + microGrad(vWxz, vDv, dfr);
+  float wpf = 1.0 - lodw(0.08, vDv);
+  gTreadW = 1.0 - smoothstep(1.2, 3.5, dfr);
+  if (wpf > 0.0 && dfr < 60.0) G += wpf * printsH(vWxz).yz * (1.0 - smoothstep(30.0, 60.0, dfr));
+  vec3 nW = normalize(vec3(-G.x, 1.0, -G.y));
+  vec3 normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+  vec3 nonPerturbedNormal = normal;
+`)
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ float ssh = staticShadow(vSW); reflectedLight.directDiffuse *= ssh; reflectedLight.directSpecular *= ssh; }');
+    }
+  };
+  mat.customProgramCacheKey = () => 'terrain' + (depth ? 'd' : 'c');
+  return { mat, u };
+}
+for (let L = 0; L < NL; L++) {
+  const a = makeTerrainMaterial(L, false), b = makeTerrainMaterial(L, true);
+  const m = new THREE.Mesh(grid, a.mat);
+  m.customDepthMaterial = b.mat;
+  m.castShadow = true; m.receiveShadow = true;
+  m.frustumCulled = false; // per-level bounds handled manually
+  scene.add(m);
+  levels.push({ mesh: m, u: a.u, ud: b.u });
+}
+function updateTerrain(camPos, alt, shadowHalf) {
+  const s0 = Math.pow(2, Math.round(Math.log2(THREE.MathUtils.clamp(alt * 0.08, 0.0004, 1.0))));
+  let prevC = null, prevHalf = 0;
+  for (let L = 0; L < NL; L++) {
+    const s = s0 * Math.pow(2, L), half = s * N / 2;
+    const lv = levels[L];
+    const visible = L === 0 || prevHalf < 14000;
+    lv.mesh.visible = visible;
+    if (!visible) continue;
+    const cx = Math.round(camPos.x / (2 * s)) * 2 * s, cz = Math.round(camPos.z / (2 * s)) * 2 * s;
+    for (const u of [lv.u, lv.ud]) {
+      u.uCenter.value.set(cx, cz); u.uSpacing.value = s;
+      if (prevC) { u.uInnerCenter.value.copy(prevC); u.uInnerHalf.value = prevHalf; } else u.uInnerHalf.value = 0;
+    }
+    lv.mesh.position.set(cx, 0, cz);
+    lv.mesh.castShadow = dbg.terrCast && (L === 0) ||  dbg.terrCast && (prevHalf - s) < shadowHalf * 3;
+    prevC = new THREE.Vector2(cx, cz); prevHalf = half;
+  }
+}
+
+// ---------- sky: stars + Earth ----------
+{
+  const n = 4000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+    pos.set([r * Math.cos(t) * 90000, u * 90000, r * Math.sin(t) * 90000], i * 3);
+    const b = Math.pow(Math.random(), 3) * 0.9 + 0.1, w = Math.random();
+    col.set([b * (0.85 + 0.15 * w), b * 0.9, b * (1.05 - 0.15 * w)], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false, toneMapped: false }));
+  stars.frustumCulled = false; stars.renderOrder = -2;
+  scene.add(stars);
+}
+const earthDir = new THREE.Vector3(-0.35, 0.86, 0.36).normalize();
+const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.ShaderMaterial({
+  uniforms: { uSun: { value: sunDir } },
+  vertexShader: `varying vec3 vN; varying vec3 vP; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vP = position; vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
+  float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  float fb(vec3 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*n3(p); p*=2.03; a*=.5; } return s; }
+  void main(){
+    vec3 p = normalize(vP);
+    float land = smoothstep(0.52, 0.56, fb(p*2.2 + 3.1));
+    float cloud = smoothstep(0.5, 0.75, fb(p*3.5 + vec3(9.0, 1.0, 4.0)));
+    float ice = smoothstep(0.82, 0.9, abs(p.y));
+    vec3 c = mix(vec3(0.03,0.12,0.38), mix(vec3(0.18,0.32,0.12), vec3(0.45,0.38,0.24), n3(p*6.)), land);
+    c = mix(c, vec3(0.95), max(cloud, ice));
+    float l = max(dot(vN, uSun), 0.0);
+    float rim = pow(1.0 - abs(dot(vN, normalize(cameraPosition - vW))), 3.0);
+    gl_FragColor = vec4(c * l * 1.4 + vec3(0.3,0.5,1.0) * rim * l * 0.6, 1.0);
+  }`,
+}));
+earth.renderOrder = -1; earth.frustumCulled = false;
+scene.add(earth);
+
+// ---------- rocks (instanced, multi-scale, regenerated around camera) ----------
+function rockGeo(detail, seed) {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  const p = g.attributes.position;
+  const v = new THREE.Vector3();
+  const lobes = [];
+  for (let i = 0; i < 6; i++) lobes.push(new THREE.Vector3(u01(hsh(seed + i * 3)) - 0.5, u01(hsh(seed + i * 3 + 1)) - 0.5, u01(hsh(seed + i * 3 + 2)) - 0.5).normalize());
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    let r = 1;
+    lobes.forEach((l, k) => { r += (k % 2 ? -0.12 : 0.16) * Math.max(0, v.dot(l)) ** 3; });
+    const q = Math.round(v.x * 40) * 73856093 ^ Math.round(v.y * 40) * 19349663 ^ Math.round(v.z * 40) * 83492791;
+    r *= 0.94 + 0.12 * u01(hsh(q + seed));
+    p.setXYZ(i, v.x * r, v.y * r * 0.72, v.z * r);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x8c8882, roughness: 0.93, metalness: 0, flatShading: true });
+patchStatic(rockMat, true);
+const ROCKS = [
+  { cell: 0.004, s0: 0.0003, s1: 0.0014, R: 0.09, p: 0.22, det: 2 },
+  { cell: 0.02, s0: 0.0015, s1: 0.007, R: 0.45, p: 0.26, det: 2 },
+  { cell: 0.11, s0: 0.006, s1: 0.035, R: 2.4, p: 0.28, det: 2 },
+  { cell: 0.7, s0: 0.03, s1: 0.22, R: 14, p: 0.22, det: 2 },
+  { cell: 4.5, s0: 0.15, s1: 1.4, R: 80, p: 0.14, det: 3 },
+].map((c, i) => {
+  const max = Math.ceil((2 * c.R / c.cell) ** 2 * c.p * 1.3) + 10;
+  const m = new THREE.InstancedMesh(rockGeo(c.det, 999 + i * 101), rockMat, max);
+  m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.count = 0;
+  scene.add(m);
+  return { ...c, mesh: m, max, key: '' };
+});
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _h = [0, 0, 0];
+function updateRocks(cam, alt) {
+  for (const [ci, c] of ROCKS.entries()) {
+    const show = alt < c.R * 0.5;
+    c.mesh.visible = show;
+    if (!show) continue;
+    const step = c.R * 0.25;
+    const kx = Math.round(cam.x / step), kz = Math.round(cam.z / step);
+    const key = kx + ',' + kz;
+    if (key === c.key) continue;
+    c.key = key;
+    const ox = kx * step, oz = kz * step;
+    const n0x = Math.floor((ox - c.R) / c.cell), n1x = Math.floor((ox + c.R) / c.cell);
+    const n0z = Math.floor((oz - c.R) / c.cell), n1z = Math.floor((oz + c.R) / c.cell);
+    let n = 0;
+    for (let ix = n0x; ix <= n1x && n < c.max; ix++) for (let iz = n0z; iz <= n1z && n < c.max; iz++) {
+      const hh = hsh((Math.imul(ix, 0x9e3779b1) ^ Math.imul(iz, 0x85ebca77) ^ (ci * 0x27d4eb2f)) >>> 0);
+      if (u01(hh) > c.p) continue;
+      const x = (ix + u01(hsh(hh + 1))) * c.cell, z = (iz + u01(hsh(hh + 2))) * c.cell;
+      const dx = x - ox, dz = z - oz;
+      if (dx * dx + dz * dz > c.R * c.R) continue;
+      const rr = u01(hsh(hh + 3));
+      const sz = c.s0 + (c.s1 - c.s0) * rr * rr * rr;
+      const dl = Math.hypot(x, z);
+      if (ci >= 2 && dl < 3.6) continue; // keep the LM base clear of big stones
+      if (ci >= 3 && Math.hypot(x - CM_POS[0], z - CM_POS[1]) < 2.6) continue;
+      heightCPU(x, z, _h);
+      _p.set(x, _h[0] - sz * 0.28, z);
+      _e.set((u01(hsh(hh + 4)) - 0.5) * 0.8, u01(hsh(hh + 5)) * 6.283, (u01(hsh(hh + 6)) - 0.5) * 0.8);
+      _q.setFromEuler(_e);
+      _s.set(sz * (0.8 + 0.4 * u01(hsh(hh + 7))), sz * (0.6 + 0.5 * u01(hsh(hh + 8))), sz * (0.8 + 0.4 * u01(hsh(hh + 9))));
+      _m4.compose(_p, _q, _s);
+      c.mesh.setMatrixAt(n++, _m4);
+    }
+    c.mesh.count = n;
+    c.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+// ---------- ground helper ----------
+function groundAt(x, z) { return heightCPU(x, z, _h)[0]; }
+function maxGround(x, z, r, n = 12) {
+  let m = -1e9;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; m = Math.max(m, groundAt(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
+  return Math.max(m, groundAt(x, z));
+}
+
+// ---------- flag ----------
+function makeFlag() {
+  const cv = document.createElement('canvas'); cv.width = 760; cv.height = 400;
+  const g = cv.getContext('2d');
+  for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#fff' : '#b22234'; g.fillRect(0, i * 400 / 13, 760, 400 / 13 + 1); }
+  g.fillStyle = '#3c3b6e'; g.fillRect(0, 0, 304, 400 * 7 / 13);
+  g.fillStyle = '#fff';
+  for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) {
+    const x = 25 + c * 50.6 + (r % 2 ? 25.3 : 0), y = 18 + r * 21.5;
+    g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 3.4 : 8.5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const grp = new THREE.Group();
+  const metal = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 0.9, roughness: 0.3 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.4, 16), metal); pole.position.y = 1.0;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.55, 12), metal); bar.rotation.z = Math.PI / 2; bar.position.set(0.77, 2.15, 0);
+  const fg = new THREE.PlaneGeometry(1.52, 0.8, 30, 8);
+  const fp = fg.attributes.position;
+  for (let i = 0; i < fp.count; i++) { const x = fp.getX(i) + 0.76, y = fp.getY(i); fp.setZ(i, Math.sin(x * 7.0) * 0.035 * x + Math.sin(y * 9 + x * 3) * 0.012 * x); }
+  fg.translate(0.78, 0, 0); fg.computeVertexNormals();
+  const cloth = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
+  cloth.position.y = 1.74;
+  grp.add(pole, bar, cloth);
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return grp;
+}
+
+// ---------- Command Module exterior (modeled around the interior scan) ----------
+function makeCMShell() {
+  const pts = [
+    [0, 0], [0.5, 0.025], [1.0, 0.1], [1.45, 0.22], [1.78, 0.34], [1.9, 0.4], [1.955, 0.47], [1.95, 0.54], [1.92, 0.58],
+  ];
+  const tanA = Math.tan(THREE.MathUtils.degToRad(32.5));
+  const yTop = 0.58 + (1.92 - 0.5) / tanA;
+  for (let i = 1; i <= 10; i++) { const t = i / 10; pts.push([1.92 - (1.92 - 0.5) * t, 0.58 + (yTop - 0.58) * t]); }
+  pts.push([0.46, yTop + 0.06], [0.42, yTop + 0.12], [0.42, yTop + 0.3], [0.36, yTop + 0.34], [0.0, yTop + 0.34]);
+  const g = new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), 96);
+  // procedural scorched-metal texture: mottled re-entry char, darker toward the heat shield
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  const c = cv.getContext('2d');
+  const img = c.createImageData(1024, 512);
+  const vn = (x, y, sd) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const W = (i, j) => u01(hsh(((((ix + i) % 64 + 64) % 64) * 7919 + (iy + j) * 104729 + sd) >>> 0));
+    return (W(0, 0) * (1 - ux) + W(1, 0) * ux) * (1 - uy) + (W(0, 1) * (1 - ux) + W(1, 1) * ux) * uy; };
+  for (let y = 0; y < 512; y++) for (let x = 0; x < 1024; x++) {
+    let n = 0, a = 0.5, f = 1;
+    for (let o = 0; o < 5; o++) { n += a * vn(x / 1024 * 8 * f, y / 512 * 4 * f * 1.6, o * 31); a *= 0.5; f *= 2; }
+    const streak = vn(x / 1024 * 160, y / 512 * 3, 99);
+    const t = y / 512; // 0 = apex, 1 = base
+    const char = Math.min(1, Math.max(0, (n - 0.35) * 2.2 + t * 0.9 - 0.25 + (streak - 0.5) * 0.5));
+    const base = [176, 150, 112], burnt = [44, 34, 28];
+    const k = (x * 4 + y * 4096) | 0, i = (y * 1024 + x) * 4;
+    for (let ch = 0; ch < 3; ch++) img.data[i + ch] = base[ch] * (1 - char) + burnt[ch] * char + (streak - 0.5) * 18;
+    img.data[i + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  c.strokeStyle = 'rgba(20,14,10,0.18)'; c.lineWidth = 1.5;
+  for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(i * 1024 / 12, 0); c.lineTo(i * 1024 / 12, 380); c.stroke(); }
+  for (let j = 0; j < 3; j++) { c.beginPath(); c.moveTo(0, 90 + j * 110); c.lineTo(1024, 90 + j * 110); c.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 8;
+  // LatheGeometry v runs bottom->top; flip so streaks run from apex down
+  tex.repeat.set(1, -1); tex.offset.set(0, 1);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.65, roughness: 0.5, side: THREE.DoubleSide });
+  const shell = new THREE.Mesh(g, mat);
+  const grp = new THREE.Group(); grp.add(shell);
+  // windows, hatch, RCS thrusters
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0a0d12, metalness: 0.9, roughness: 0.08 });
+  const rimM = new THREE.MeshStandardMaterial({ color: 0x9a9080, metalness: 0.8, roughness: 0.35 });
+  const onCone = (y, ang, obj, out = 0.012) => {
+    const rad = 1.92 - (y - 0.58) * tanA;
+    obj.position.set(Math.cos(ang) * (rad + out), y, Math.sin(ang) * (rad + out));
+    obj.lookAt(Math.cos(ang) * (rad + 5), y + 5 * tanA, Math.sin(ang) * (rad + 5));
+    grp.add(obj);
+  };
+  const winAngles = [-1.2, -0.42, 0.0, 0.42, 1.2];
+  winAngles.forEach((a, i) => {
+    const sq = i === 1 || i === 3;
+    const geo = sq ? new THREE.BoxGeometry(0.26, 0.22, 0.02) : new THREE.CylinderGeometry(0.11, 0.11, 0.02, 32).rotateX(Math.PI / 2);
+    onCone(sq ? 1.9 : 1.35, a, new THREE.Mesh(geo, glass));
+    const ring = sq ? new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.012), rimM) : new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 8, 32), rimM);
+    onCone(sq ? 1.9 : 1.35, a, ring, 0.006);
+  });
+  const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.8, 0.02), new THREE.MeshStandardMaterial({ color: 0x5c4c3c, metalness: 0.5, roughness: 0.6 }));
+  onCone(1.25, 0.0, hatch, 0.004);
+  for (let k = 0; k < 4; k++) {
+    const a = 0.785 + k * Math.PI / 2;
+    const q = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.05), new THREE.MeshStandardMaterial({ color: 0x3a3632, metalness: 0.6, roughness: 0.5 }));
+    onCone(2.3, a, q, 0.02);
+  }
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { grp, shell, yTop, tanA };
+}
+
+// ---------- assets ----------
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const status = $('status');
+const prog = {};
+function showProgress() {
+  const parts = Object.entries(prog).filter(([, v]) => v < 1).map(([k, v]) => `${k} ${Math.round(v * 100)}%`);
+  status.textContent = parts.join(' · ');
+}
+function load(url, label) {
+  prog[label] = 0;
+  return new Promise((res, rej) => loader.load(url, (g) => { prog[label] = 1; showProgress(); res(g); },
+    (e) => { if (e.total) { prog[label] = e.loaded / e.total; showProgress(); } }, rej));
+}
+
+function loadAny(urls, label) { return load(urls[0], label).catch((e) => urls.length > 1 ? loadAny(urls.slice(1), label) : Promise.reject(e)); }
+const world = { lm: null, cm: null, cmShell: null, interior: null, flag: null, objs: [] };
+const lmGroup = new THREE.Group(), cmGroup = new THREE.Group();
+scene.add(lmGroup, cmGroup);
+
+const cmGround = maxGround(CM_POS[0], CM_POS[1], 1.9, 16);
+const cmShellObj = makeCMShell();
+cmGroup.add(cmShellObj.grp);
+cmGroup.position.set(CM_POS[0], cmGround - 0.08, CM_POS[1]);
+cmGroup.rotation.y = 0.9;
+world.objs.push({ o: cmGroup, y: cmGroup.position.y });
+
+const flag = makeFlag();
+{
+  const fx = Math.cos(LADDER + 0.6) * 9.6, fz = Math.sin(LADDER + 0.6) * 9.6;
+  flag.position.set(fx, groundAt(fx, fz) - 0.2, fz);
+  flag.rotation.y = -LADDER + 0.3;
+  scene.add(flag); world.objs.push({ o: flag, y: flag.position.y });
+}
+
+let lmTop = 5.2;
+loadAny(['/_blob/d5ffdfbdf2cc6dfdef112e75ebe1b540', 'lm.glb'], 'Lunar Module').then((g) => {
+  const lm = g.scene;
+  lm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.layers.enable(2); if (o.material) { o.material.side = THREE.DoubleSide; } } });
+  const box = new THREE.Box3().setFromObject(lm);
+  lmTop = box.max.y - box.min.y;
+  let gsum = 0, gn = 0;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; gsum += groundAt(Math.cos(a) * 3.0, Math.sin(a) * 3.0); gn++; }
+  lmGroup.add(lm);
+  lmGroup.position.y = gsum / gn - box.min.y - 0.04;
+  world.objs.push({ o: lmGroup, y: lmGroup.position.y });
+  world.lm = lm;
+  renderStatic();
+}).catch((e) => { status.textContent = 'Could not load the Lunar Module: ' + e.message; });
+
+let cmInside = null; // {center, radius, yMin, yMax}
+loadAny(['/_blob/6ace951d0d013335df975a0bbf47dd67', 'cm_interior.glb'], 'Capsule interior').then((g) => {
+  const it = g.scene;
+  it.scale.setScalar(0.01);
+  it.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(it);
+  const ctr = box.getCenter(new THREE.Vector3());
+  it.position.set(-ctr.x, -box.min.y + 0.36, -ctr.z);
+  it.traverse((o) => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.castShadow = false; o.receiveShadow = false; } });
+  // fit the shell around the scan: sample radius vs height
+  it.updateMatrixWorld(true);
+  let need = 1;
+  const v = new THREE.Vector3();
+  it.traverse((o) => {
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i += 37) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      const rad = Math.hypot(v.x, v.z);
+      const shellR = v.y < 0.58 ? 1.9 : Math.max(0.42, 1.92 - (v.y - 0.58) * cmShellObj.tanA);
+      need = Math.max(need, (rad + 0.05) / shellR);
+    }
+  });
+  cmShellObj.grp.scale.setScalar(need);
+  const b2 = new THREE.Box3().setFromObject(it);
+  cmGroup.add(it);
+  world.interior = it;
+  cmInside = { yMin: b2.min.y, yMax: b2.max.y, scale: need }; console.log('cm fit scale', need.toFixed(3), b2.min.y.toFixed(2), b2.max.y.toFixed(2));
+  renderStatic();
+}).catch((e) => { status.textContent = 'Could not load the capsule interior: ' + e.message; });
+cmShellObj.grp.traverse((o) => o.layers.enable(2));
+flag.traverse((o) => o.layers.enable(2));
+
+function renderStatic() {
+  scene.updateMatrixWorld(true);
+  const bg = scene.background; scene.background = null;
+  renderer.setRenderTarget(ssRT);
+  renderer.clear();
+  renderer.render(scene, ssCam);
+  renderer.setRenderTarget(null);
+  scene.background = bg;
+  ssMat.multiplyMatrices(ssCam.projectionMatrix, ssCam.matrixWorldInverse);
+  shared.uSSOn.value = 1;
+}
+
+// is a point inside the CM shell (local cone test)?
+const _v = new THREE.Vector3();
+function insideCM(p) {
+  _v.copy(p); cmGroup.worldToLocal(_v);
+  const sc = cmShellObj.grp.scale.x;
+  const y = _v.y / sc, r = Math.hypot(_v.x, _v.z) / sc;
+  if (y < 0.05 || y > cmShellObj.yTop + 0.3) return false;
+  const R = y < 0.58 ? 1.9 : 1.92 - (y - 0.58) * cmShellObj.tanA;
+  return r < R - 0.01;
+}
+
+// ---------- camera state & controls ----------
+const cam = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, mul: 1 };
+const keys = new Set();
+const joy = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0 };
+let vert = 0;
+let flight = null;
+
+const places = () => {
+  const la = LADDER;
+  const fpx = Math.cos(la) * 5.3, fpz = Math.sin(la) * 5.3; // hero bootprint
+  const out = {
+    ant: { p: [fpx + Math.cos(la) * 0.22 + 0.75, 0.0028, fpz + Math.sin(la) * 0.22 + 0.04], look: [0, 1.5, 0] },
+    print: { p: [fpx + Math.cos(la) * 0.05, 0.05, fpz + Math.sin(la) * 0.05 + 0.18], look: [fpx, 0, fpz] },
+    pad: { p: [Math.cos(la) * 3.9 + 0.35, 0.03, Math.sin(la) * 3.9 + 0.3], look: [Math.cos(la) * 3.9, 0.1, Math.sin(la) * 3.9] },
+    lmtop: { p: [1.2, lmTop + 1.4, 1.6], look: [0, lmTop * 0.6, 0] },
+    flag: { p: [Math.cos(la + 0.6) * 9.6 + 0.4, 0.004, Math.sin(la + 0.6) * 9.6 + 0.6], look: [Math.cos(la + 0.6) * 9.6, 1.6, Math.sin(la + 0.6) * 9.6] },
+    cmwin: null, cmin: null,
+    high: { p: [60, 140, 90], look: [-6, 0, 4] },
+  };
+  const toW = (x, y, z) => cmGroup.localToWorld(new THREE.Vector3(x, y, z));
+  const sc = cmShellObj.grp.scale.x;
+  const w = toW(Math.cos(0) * 2.6 * sc, 1.35 * sc, Math.sin(0) * 2.6 * sc);
+  out.cmwin = { p: [w.x, w.y, w.z], look: toW(0, 1.3 * sc, 0).toArray(), abs: true };
+  const ci = toW(0, cmInside ? (cmInside.yMin + cmInside.yMax) * 0.45 : 1.2, 0);
+  const cl = toW(1, cmInside ? (cmInside.yMin + cmInside.yMax) * 0.42 : 1.1, 0);
+  out.cmin = { p: ci.toArray(), look: cl.toArray(), abs: true };
+  return out;
+};
+function setLook(from, to) {
+  const d = new THREE.Vector3().subVectors(to, from).normalize();
+  return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) };
+}
+function placeVec(pl) {
+  const p = new THREE.Vector3(...pl.p);
+  if (!pl.abs) p.y += groundAt(p.x, p.z);
+  const l = new THREE.Vector3(...pl.look);
+  if (!pl.abs) l.y += Math.max(groundAt(l.x, l.z), pl.look[1] > 0.5 ? 0 : -1e9);
+  return { p, l };
+}
+function goTo(name, instant) {
+  const pl = places()[name]; if (!pl) return;
+  const { p, l } = placeVec(pl);
+  const lk = setLook(p, l);
+  if (instant) { cam.pos.copy(p); cam.yaw = lk.yaw; cam.pitch = lk.pitch; return; }
+  flight = { t: 0, dur: 2.8, from: cam.pos.clone(), to: p, y0: cam.yaw, p0: cam.pitch, y1: lk.yaw, p1: lk.pitch };
+  let dy = flight.y1 - flight.y0; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; flight.y1 = flight.y0 + dy;
+}
+
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  keys.add(e.code);
+  if (e.code === 'Equal' || e.code === 'NumpadAdd') setMul(cam.mul * 2);
+  if (e.code === 'Minus' || e.code === 'NumpadSubtract') setMul(cam.mul / 2);
+  if (e.code === 'KeyH') $('help').hidden = !$('help').hidden;
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); setMul(cam.mul * (e.deltaY < 0 ? 1.25 : 0.8)); }, { passive: false });
+function setMul(m) { cam.mul = THREE.MathUtils.clamp(m, 1 / 64, 512); }
+
+// look by dragging (mouse or touch on the right side / anywhere not on the joystick)
+const looks = new Map();
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.35 && !joy.active) {
+    joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
+    const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.hidden = false;
+    $('knob').style.transform = 'translate(-50%,-50%)';
+    return;
+  }
+  looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  flight = null;
+  $('help').hidden = true;
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (joy.active && e.pointerId === joy.id) {
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+    const l = Math.hypot(dx, dy), R = 56;
+    if (l > R) { dx *= R / l; dy *= R / l; }
+    joy.x = dx / R; joy.y = dy / R;
+    $('knob').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    flight = null;
+    return;
+  }
+  const L = looks.get(e.pointerId); if (!L) return;
+  const k = e.pointerType === 'mouse' ? 0.0042 : 0.0055;
+  cam.yaw -= (e.clientX - L.x) * k; cam.pitch -= (e.clientY - L.y) * k;
+  cam.pitch = THREE.MathUtils.clamp(cam.pitch, -1.55, 1.55);
+  L.x = e.clientX; L.y = e.clientY;
+});
+const endPtr = (e) => {
+  if (joy.active && e.pointerId === joy.id) { joy.active = false; joy.x = joy.y = 0; $('joy').hidden = true; }
+  looks.delete(e.pointerId);
+};
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+for (const [id, v] of [['up', 1], ['down', -1]]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); vert = v; flight = null; b.setPointerCapture(e.pointerId); });
+  const off = () => { vert = 0; };
+  b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+}
+$('faster').onclick = () => setMul(cam.mul * 2);
+$('slower').onclick = () => setMul(cam.mul / 2);
+$('placesBtn').onclick = () => { const m = $('places'); m.hidden = !m.hidden; };
+document.querySelectorAll('#places button').forEach((b) => b.onclick = () => { goTo(b.dataset.p); $('places').hidden = true; $('help').hidden = true; });
+$('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; };
+$('helpClose').onclick = () => { $('help').hidden = true; };
+document.body.classList.toggle('touch', isTouch);
+
+// ---------- HUD ----------
+function fmtLen(m) {
+  const a = Math.abs(m);
+  if (a < 0.01) return (m * 1000).toFixed(1) + ' mm';
+  if (a < 1) return (m * 100).toFixed(1) + ' cm';
+  if (a < 1000) return m.toFixed(a < 10 ? 2 : 0) + ' m';
+  return (m / 1000).toFixed(2) + ' km';
+}
+const ASTRO_EYE = 1.6;
+
+// ---------- resize ----------
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- main loop ----------
+goTo('ant', true);
+let lastT = performance.now();
+const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), mv = new THREE.Vector3();
+let fpsAcc = 0, fpsN = 0, fpsT = 0, lowFrames = 0;
+let hudT = 0;
+function frame() {
+  const nowT = performance.now(); const dt = Math.min((nowT - lastT) / 1000, 0.1); lastT = nowT;
+  // fps-adaptive resolution
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 2) { const fps = fpsN / fpsAcc; if (fps < 32 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); renderer.setSize(innerWidth, innerHeight); } fpsAcc = 0; fpsN = 0; }
+
+  let ground = groundAt(cam.pos.x, cam.pos.z);
+  let alt = Math.max(cam.pos.y - ground, 0.0001);
+  if (flight) {
+    flight.t += dt / flight.dur;
+    const t = Math.min(flight.t, 1), e = t * t * (3 - 2 * t);
+    // arc through the air for longer hops
+    const dist = flight.from.distanceTo(flight.to);
+    cam.pos.lerpVectors(flight.from, flight.to, e);
+    cam.pos.y += Math.sin(Math.PI * e) * dist * 0.25;
+    cam.yaw = flight.y0 + (flight.y1 - flight.y0) * e;
+    cam.pitch = flight.p0 + (flight.p1 - flight.p0) * e;
+    if (t >= 1) flight = null;
+  } else {
+    fwd.set(-Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch));
+    right.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
+    let f = 0, s = 0, v = vert;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+    if (keys.has('Space') || keys.has('KeyE')) v += 1;
+    if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('ShiftLeft')) v -= 1;
+    f -= joy.y; s += joy.x;
+    const near = insideCM(cam.pos) ? 0.25 : Math.max(alt, 0.004);
+    const speed = cam.mul * THREE.MathUtils.clamp(near * 1.6, 0.012, 3000);
+    mv.set(0, 0, 0).addScaledVector(fwd, f).addScaledVector(right, s).addScaledVector(up, v);
+    if (mv.lengthSq() > 1) mv.normalize();
+    cam.pos.addScaledVector(mv, speed * dt);
+  }
+  // keep within the world and above ground
+  const lim = 9000; cam.pos.x = THREE.MathUtils.clamp(cam.pos.x, -lim, lim); cam.pos.z = THREE.MathUtils.clamp(cam.pos.z, -lim, lim);
+  cam.pos.y = Math.min(cam.pos.y, 6000);
+  ground = groundAt(cam.pos.x, cam.pos.z);
+  if (cam.pos.y < ground + 0.0007) cam.pos.y = ground + 0.0007;
+  alt = cam.pos.y - ground;
+
+  camera.position.copy(cam.pos);
+  camera.rotation.set(cam.pitch, cam.yaw, 0, 'YXZ');
+  camera.near = THREE.MathUtils.clamp(alt * 0.05, 0.00004, 0.5);
+  if (insideCM(cam.pos)) camera.near = 0.002;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+
+  shared.uCam.value.copy(cam.pos);
+  shared.uAlt.value = alt;
+
+  // moon curvature for objects
+  for (const ob of world.objs) { const dx = ob.o.position.x - cam.pos.x, dz = ob.o.position.z - cam.pos.z; ob.o.position.y = ob.y - (dx * dx + dz * dz) / (2 * MOON_R); }
+
+  // shadow box follows the view
+  const shadowHalf = THREE.MathUtils.clamp(alt * 9 + 0.04, 0.05, 260);
+  camera.getWorldDirection(fwd);
+  const focus = _p.copy(cam.pos).addScaledVector(fwd, shadowHalf * 0.6);
+  focus.y = Math.min(focus.y, groundAt(focus.x, focus.z) + shadowHalf * 0.3);
+  // snap to shadow texels to avoid shimmering
+  const tex = (2 * shadowHalf) / sun.shadow.mapSize.x;
+  const lx = new THREE.Vector3().crossVectors(up, sunDir).normalize(), ly = new THREE.Vector3().crossVectors(sunDir, lx);
+  const a = Math.round(focus.dot(lx) / tex) * tex - focus.dot(lx), b = Math.round(focus.dot(ly) / tex) * tex - focus.dot(ly);
+  focus.addScaledVector(lx, a).addScaledVector(ly, b);
+  sun.target.position.copy(focus);
+  sun.position.copy(focus).addScaledVector(sunDir, shadowHalf * 6);
+  const sc = sun.shadow.camera;
+  sc.left = -shadowHalf; sc.right = shadowHalf; sc.top = shadowHalf; sc.bottom = -shadowHalf;
+  sc.near = shadowHalf * 0.5; sc.far = shadowHalf * 12;
+  sc.updateProjectionMatrix();
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = tex * 1.5;
+
+  updateTerrain(cam.pos, alt, shadowHalf);
+  updateRocks(cam.pos, alt);
+
+  // capsule: hide shell when inside it
+  const inside = insideCM(cam.pos);
+  cmShellObj.grp.visible = !inside;
+  cabin.position.copy(cmGroup.localToWorld(_v.set(0, (cmInside ? (cmInside.yMin + cmInside.yMax) * 0.5 : 1.3), 0)));
+
+  // sky follows camera
+  stars.position.copy(cam.pos);
+  earth.position.copy(cam.pos).addScaledVector(earthDir, 60000);
+  earth.scale.setScalar(60000 * Math.tan(THREE.MathUtils.degToRad(0.95)));
+  earth.lookAt(cam.pos); earth.rotateY(2.2);
+
+  renderer.render(scene, camera);
+
+  hudT -= dt;
+  if (hudT <= 0) {
+    hudT = 0.2;
+    const scale = ASTRO_EYE / Math.max(alt, 0.0007);
+    $('alt').textContent = fmtLen(alt);
+    $('scale').textContent = inside ? 'inside the Command Module' : scale >= 1.5 ? `astronauts would look ${scale >= 100 ? Math.round(scale).toLocaleString() : scale.toFixed(1)}× your size` : 'astronaut-scale view';
+    $('lmd').textContent = fmtLen(Math.hypot(cam.pos.x, cam.pos.z));
+    $('spd').textContent = '×' + (cam.mul >= 1 ? cam.mul.toFixed(0) : cam.mul.toFixed(cam.mul >= 0.1 ? 2 : 3));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__moon = { dbg, sun, shared, ROCKS, cmGroup, lmGroup, cam, goTo, renderer, scene, camera, world, levels, heightCPU };

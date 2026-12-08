@@ -1,0 +1,17 @@
+{
+  "name": "apollo-xi-moon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Explorable ant-scale 3D lunar surface at Tranquility Base with the Apollo 11 Lunar Module and Command Module interior",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=site/main.js",
+    "serve": "npx --yes http-server site -p 8080 -c-1",
+    "start": "npm run build && npm run serve"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
