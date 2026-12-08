@@ -10,6 +10,8 @@ It's built with [three.js](https://threejs.org/) (r187). The terrain is procedur
 - **Desktop:** `W A S D` or the arrow keys fly where you look, and you drag the mouse to look. `Space`/`E` goes up and `Q`/`Shift` goes down. The scroll wheel changes speed.
 - The **Places** menu jumps you to spots like the first bootprint, the LM footpad, the flag, the Command Module hatch and the inside of the capsule.
 
+Add `?stats` to the URL to show frame rate, draw calls and triangle count.
+
 ## Project layout
 
 ```

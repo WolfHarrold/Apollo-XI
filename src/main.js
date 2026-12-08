@@ -33,6 +33,42 @@ scene.add(new THREE.HemisphereLight(0x2a3448, 0x9a9080, 0.5)); // earthshine abo
 const cabin = new THREE.PointLight(0xffe2b8, 3.0, 2.3, 1.5);
 scene.add(cabin);
 
+// ---------- lunar image-based lighting ----------
+// Borrowed from the three.js editor's Viewport: it bakes a small environment scene
+// (RoomEnvironment) into a prefiltered cube map with PMREMGenerator.fromScene() and uses it as
+// scene.environment. Here the "room" is the Moon itself: a black sky over sunlit grey regolith,
+// a little brighter looking down-sun (opposition surge), dimmer toward the sun where rocks show
+// their shadowed sides. The direct sun stays a DirectionalLight, so it is left out of the map.
+// Only metal, glass and painted hardware use it; the terrain keeps its own hand-tuned lighting.
+const lunarEnv = (() => {
+  const envScene = new THREE.Scene();
+  const sunXZ = new THREE.Vector2(sunDir.x, sunDir.z).normalize();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { uSunXZ: { value: sunXZ } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform vec2 uSunXZ; varying vec3 vD;
+      void main(){
+        vec3 d = normalize(vD);
+        float ground = smoothstep(0.02, -0.06, d.y);           // soft lunar horizon
+        float away = dot(normalize(d.xz + 1e-5), -uSunXZ);       // +1 looking down-sun
+        vec3 regolith = vec3(0.235, 0.226, 0.212) * (0.82 + 0.28 * away) * (0.75 + 0.25 * smoothstep(-0.9, -0.1, d.y));
+        vec3 sky = vec3(0.0012, 0.0014, 0.002);                  // airless black, a hint of earthshine
+        gl_FragColor = vec4(mix(sky, regolith, ground), 1.0);
+      }`,
+  }));
+  envScene.add(dome);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(envScene, 0.02, 0.1, 100);
+  pm.dispose(); dome.geometry.dispose(); dome.material.dispose();
+  return rt.texture;
+})();
+function useLunarEnv(mat, intensity = 1) {
+  if (!mat || !('envMap' in mat)) return;
+  mat.envMap = lunarEnv; mat.envMapIntensity = intensity; mat.needsUpdate = true;
+}
+
 // ---------- footprints ----------
 const FP = buildFootprints(LADDER);
 const pcTex = new THREE.DataTexture(FP.cells, PC_N, PC_N, THREE.RGBAFormat, THREE.FloatType);
@@ -326,7 +362,7 @@ function makeFlag() {
   const cloth = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
   cloth.position.y = 1.74;
   grp.add(pole, bar, cloth);
-  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 1); } });
   return grp;
 }
 
@@ -392,7 +428,7 @@ function makeCMShell() {
     const q = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.05), new THREE.MeshStandardMaterial({ color: 0x3a3632, metalness: 0.6, roughness: 0.5 }));
     onCone(2.3, a, q, 0.02);
   }
-  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 1); } });
   return { grp, shell, yTop, tanA };
 }
 
@@ -431,10 +467,64 @@ const flag = makeFlag();
   scene.add(flag); world.objs.push({ o: flag, y: flag.position.y });
 }
 
+// Collapse a many-part model into one mesh per material. The NASA LM arrives as 134 meshes,
+// which is 134 draw calls for every pass (camera, sun shadow, static shadow); merged it is 7.
+// (The editor's Info panel counts draw calls for exactly this reason.)
+function mergeByMaterial(root) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const groups = new Map(), keep = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry, a = g.attributes;
+    const plain = !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !g.morphAttributes.position && a.position
+      && Object.keys(a).every((k) => k === 'position' || k === 'normal' || k === 'uv');
+    if (!plain) { keep.push(o); return; }
+    if (!groups.has(o.material)) groups.set(o.material, []);
+    groups.get(o.material).push(o);
+  });
+  const out = new THREE.Group(); out.name = root.name || 'merged';
+  const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const [mat, meshes] of groups) {
+    let nv = 0, ni = 0;
+    for (const o of meshes) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let bv = 0, bi = 0;
+    for (const o of meshes) {
+      const g = o.geometry;
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv, n = P.count;
+      m.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(m);
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(m); pos.set([v.x, v.y, v.z], (bv + i) * 3);
+        v.fromBufferAttribute(Nn, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (bv + i) * 3);
+        if (U) uv.set([U.getX(i), U.getY(i)], (bv + i) * 2);
+      }
+      if (g.index) { const I = g.index; for (let k = 0; k < I.count; k++) idx[bi + k] = I.getX(k) + bv; bi += I.count; }
+      else { for (let k = 0; k < n; k++) idx[bi + k] = bv + k; bi += n; }
+      if (m.determinant() < 0) for (let k = bi - (g.index ? g.index.count : n); k < bi; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+      bv += n;
+      g.dispose();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = mat.name;
+    out.add(mesh);
+  }
+  for (const o of keep) { o.updateMatrixWorld(true); m.multiplyMatrices(inv, o.matrixWorld); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); out.add(o); }
+  console.log('LM merged:', [...groups.values()].reduce((s, a) => s + a.length, 0), 'meshes ->', groups.size, '(+', keep.length, 'kept)');
+  return out;
+}
+
 let lmTop = 5.2;
 loadAny(['/_blob/d5ffdfbdf2cc6dfdef112e75ebe1b540', 'lm.glb'], 'Lunar Module').then((g) => {
-  const lm = g.scene;
-  lm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.layers.enable(2); if (o.material) { o.material.side = THREE.DoubleSide; } } });
+  const lm = mergeByMaterial(g.scene);
+  lm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.layers.enable(2); if (o.material) { o.material.side = THREE.DoubleSide; useLunarEnv(o.material, 0.9); } } });
   const box = new THREE.Box3().setFromObject(lm);
   lmTop = box.max.y - box.min.y;
   let gsum = 0, gn = 0;
@@ -674,6 +764,11 @@ let lastT = performance.now();
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), mv = new THREE.Vector3();
 let fpsAcc = 0, fpsN = 0, fpsT = 0, lowFrames = 0;
 let hudT = 0;
+// ?stats in the URL shows frame rate, draw calls and triangles (the editor's Viewport.Info)
+const STATS = new URLSearchParams(location.search).has('stats');
+let statFrames = 0, statCalls = 0, statTris = 0, statT0 = performance.now();
+const statEl = STATS ? Object.assign(document.createElement('div'), { className: 'row' }) : null;
+if (STATS) { statEl.style.color = '#e8b04a'; document.querySelector('.hud').appendChild(statEl); }
 function frame() {
   const nowT = performance.now(); const dt = Math.min((nowT - lastT) / 1000, 0.1); lastT = nowT;
   fitView();
@@ -764,6 +859,7 @@ function frame() {
   earth.lookAt(cam.pos); earth.rotateY(2.2);
 
   renderer.render(scene, camera);
+  if (STATS) { const i = renderer.info.render; statFrames++; statCalls = i.calls; statTris = i.triangles; }
 
   hudT -= dt;
   if (hudT <= 0) {
@@ -772,6 +868,7 @@ function frame() {
     $('alt').textContent = fmtLen(alt);
     $('scale').textContent = inside ? 'inside the Command Module' : scale >= 1.5 ? `astronauts would look ${scale >= 100 ? Math.round(scale).toLocaleString() : scale.toFixed(1)}× your size` : 'astronaut-scale view';
     $('lmd').textContent = fmtLen(Math.hypot(cam.pos.x, cam.pos.z));
+    if (STATS) { const now = performance.now(); statEl.textContent = `${Math.round(statFrames * 1000 / (now - statT0))} fps · ${statCalls} draw calls · ${(statTris / 1e6).toFixed(2)}M triangles · ${pixelRatio.toFixed(2)}x`; statFrames = 0; statT0 = now; }
     $('spd').textContent = '×' + (cam.mul >= 1 ? cam.mul.toFixed(0) : cam.mul.toFixed(cam.mul >= 0.1 ? 2 : 3));
   }
   requestAnimationFrame(frame);
