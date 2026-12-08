@@ -12,7 +12,7 @@ const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
 let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
 renderer.setPixelRatio(pixelRatio);
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -566,7 +566,7 @@ function setMul(m) { cam.mul = THREE.MathUtils.clamp(m, 1 / 64, 512); }
 const looks = new Map();
 canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
-  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.35 && !joy.active) {
+  if (e.pointerType !== 'mouse' && e.clientX < viewW * 0.42 && e.clientY > viewH * (viewW > viewH ? 0.2 : 0.35) && !joy.active) {
     joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
     const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.hidden = false;
     $('knob').style.transform = 'translate(-50%,-50%)';
@@ -622,11 +622,51 @@ function fmtLen(m) {
 }
 const ASTRO_EYE = 1.6;
 
-// ---------- resize ----------
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+// ---------- resize (rotation-safe) ----------
+// Size from the canvas box itself: on Android, innerWidth/innerHeight can lag a rotation,
+// so we re-check on every frame and on resize, orientationchange and visualViewport events.
+let viewW = 0, viewH = 0;
+function viewSize() {
+  const w = Math.round(canvas.clientWidth || innerWidth), h = Math.round(canvas.clientHeight || innerHeight);
+  return [Math.max(1, w), Math.max(1, h)];
+}
+function fitView(force) {
+  const [w, h] = viewSize();
+  if (!force && w === viewW && h === viewH) return;
+  viewW = w; viewH = h;
+  camera.aspect = w / h;
+  camera.fov = w > h ? 60 : 70; // a slightly tighter lens in landscape so the wide view isn't fish-eyed
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+  document.body.classList.toggle('landscape', w > h);
+}
+addEventListener('resize', () => fitView());
+addEventListener('orientationchange', () => { fitView(); setTimeout(() => fitView(true), 250); setTimeout(() => fitView(true), 700); });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => fitView());
+fitView(true);
+
+// fullscreen + landscape lock (only where the browser allows it)
+{
+  const fsBtn = $('fsBtn');
+  const el = document.documentElement;
+  const canFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!canFS || !isTouch) fsBtn.hidden = true;
+  fsBtn.onclick = async () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
+      try { await screen.orientation.lock('landscape'); } catch (e) { /* rotate by hand if the lock is refused */ }
+    } catch (e) {
+      fsBtn.hidden = true;
+      status.textContent = 'Full screen is not allowed here. Turn your phone sideways and it will follow.';
+    }
+    setTimeout(() => fitView(true), 300);
+  };
+  document.addEventListener('fullscreenchange', () => { fsBtn.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen'); setTimeout(() => fitView(true), 200); });
+}
 
 // ---------- main loop ----------
 goTo('ant', true);
@@ -636,9 +676,10 @@ let fpsAcc = 0, fpsN = 0, fpsT = 0, lowFrames = 0;
 let hudT = 0;
 function frame() {
   const nowT = performance.now(); const dt = Math.min((nowT - lastT) / 1000, 0.1); lastT = nowT;
+  fitView();
   // fps-adaptive resolution
   fpsAcc += dt; fpsN++;
-  if (fpsAcc > 2) { const fps = fpsN / fpsAcc; if (fps < 32 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); renderer.setSize(innerWidth, innerHeight); } fpsAcc = 0; fpsN = 0; }
+  if (fpsAcc > 2) { const fps = fpsN / fpsAcc; if (fps < 32 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); fitView(true); } fpsAcc = 0; fpsN = 0; }
 
   let ground = groundAt(cam.pos.x, cam.pos.z);
   let alt = Math.max(cam.pos.y - ground, 0.0001);
