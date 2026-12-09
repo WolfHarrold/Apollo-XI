@@ -3,6 +3,8 @@
 
 export const CM_POS = [-17.5, 13.0];
 export const MOON_R = 1737400;
+// Little West crater: ~33 m across, ~60 m east of the LM (+X is east, toward the morning sun)
+export const LW = { x: 60.0, z: -4.0, R: 16.5, dep: 4.2, rim: 0.85 };
 
 const OCT = 20;          // fbm octaves, wavelength 1600m / 2^i
 const FRAG_OCT_END = 23; // fragment-only micro detail down to ~0.2mm
@@ -56,6 +58,9 @@ export function buildFootprints(ladderAngle) {
     [CM_POS[0] * 0.82, CM_POS[1] * 0.82],                    // toward the CM
     [Math.cos(la + 2.4) * 7, Math.sin(la + 2.4) * 7],        // around the LM
     [Math.cos(la - 2.2) * 15, Math.sin(la - 2.2) * 15],      // a crater rim walk
+    [Math.cos(la - 0.75) * 15.5, Math.sin(la - 0.75) * 15.5], // seismometer
+    [Math.cos(la + 1.6) * 18, Math.sin(la + 1.6) * 18],      // TV camera
+    [LW.x - LW.R - 0.8, LW.z + 1.5],                          // Armstrong's run to Little West
   ];
   const addTrail = (a, b, wob) => {
     const dx = b[0] - a[0], dz = b[1] - a[1];
@@ -166,6 +171,16 @@ export function heightCPU(x, z, out = [0, 0, 0]) {
       hc += rim * g; dhdr += rim * g * (-2 * e / 0.32);
       h += mL * hc;
       if (dl > 1e-7) { gx += mL * dhdr / R * dpx / dl; gz += mL * dhdr / R * dpz / dl; }
+    }
+  }
+  {
+    const dpx = x - LW.x, dpz = z - LW.z, dl = Math.hypot(dpx, dpz), r = dl / LW.R;
+    if (r < 2.6) {
+      let hc = 0, dhdr = 0;
+      if (r < 1) { const t = 1 - r * r; hc = -LW.dep * t * t; dhdr = LW.dep * 4 * r * t; }
+      const e = (r - 1) / 0.32, g = Math.exp(-e * e);
+      hc += LW.rim * g; dhdr += LW.rim * g * (-2 * e / 0.32);
+      h += hc; if (dl > 1e-7) { gx += dhdr / LW.R * dpx / dl; gz += dhdr / LW.R * dpz / dl; }
     }
   }
   out[0] = h; out[1] = gx; out[2] = gz;
@@ -279,6 +294,26 @@ vec3 terrainH(vec2 p, float d, out float alb){
       h += w2 * hc;
       if (dl > 1e-7) g += w2 * dhdr / R * dp / dl;
       if (r < 1.0) alb -= 0.05 * (1.0 - r) * (1.0 - age);
+    }
+  }
+  {
+    // Little West crater (named, fixed)
+    vec2 dp = p - vec2(${LW.x.toFixed(3)}, ${LW.z.toFixed(3)}); float dl = length(dp); float r = dl / ${LW.R.toFixed(3)};
+    if (r < 2.6) {
+      float hc = 0.0, dhdr = 0.0;
+      if (r < 1.0) { float t = 1.0 - r * r; hc = -${LW.dep.toFixed(3)} * t * t; dhdr = ${LW.dep.toFixed(3)} * 4.0 * r * t; }
+      float e = (r - 1.0) / 0.32; float gg = exp(-e * e);
+      hc += ${LW.rim.toFixed(3)} * gg; dhdr += ${LW.rim.toFixed(3)} * gg * (-2.0 * e / 0.32);
+      h += hc; if (dl > 1e-7) g += dhdr / ${LW.R.toFixed(3)} * dp / dl;
+      alb += 0.10 * exp(-pow((r - 1.2) / 0.6, 2.0));
+    }
+    // descent-engine blast zone: swept, slightly brighter soil with radial streaks
+    float rb = length(p);
+    if (rb < 12.0) {
+      float ang = atan(p.y, p.x);
+      float streak = noised(vec2(ang * 9.0, rb * 0.15), 91u).x;
+      float fade = smoothstep(12.0, 2.0, rb);
+      alb += fade * (0.07 + 0.05 * streak) - 0.06 * smoothstep(1.6, 0.0, rb);
     }
   }
   return vec3(h, g);

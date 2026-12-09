@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N } from './terrain.js';
+import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N, LW } from './terrain.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -477,6 +477,136 @@ const flag = makeFlag();
   scene.add(flag); world.objs.push({ o: flag, y: flag.position.y });
 }
 
+
+// ---------- hardware left on the surface ----------
+// Built procedurally to real dimensions from Apollo 11 photos and the EASEP / SWC / TV camera specs.
+function makeSurfaceHardware() {
+  const grp = new THREE.Group();
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a446, metalness: 1, roughness: 0.32 });
+  const foilDark = new THREE.MeshStandardMaterial({ color: 0x2a2622, metalness: 0.6, roughness: 0.45 });
+  const alu = new THREE.MeshStandardMaterial({ color: 0xc9c9c6, metalness: 0.9, roughness: 0.35 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, metalness: 0.1, roughness: 0.7 });
+  const cellMat = (() => { // solar cells: dark blue grid
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d');
+    c.fillStyle = '#10182c'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#3b4a6a'; c.lineWidth = 1;
+    for (let x = 0; x <= 256; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 128); c.stroke(); }
+    for (let y = 0; y <= 128; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, metalness: 0.7, roughness: 0.25 });
+  })();
+  const at = (r, a, rotY = 0) => { const o = new THREE.Group(); const x = Math.cos(a) * r, z = Math.sin(a) * r; o.position.set(x, maxGround(x, z, 0.4, 8) - 0.01, z); o.rotation.y = rotY; return o; };
+  const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  const rod = (len, r, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m);
+  const placed = [];
+
+  // Passive Seismic Experiment: gold-foil-skirted body ~0.6 m, two solar wings ~2.3 m tip to tip
+  {
+    const o = at(15.5, LADDER - 0.75, 0.4);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.42, 8), gold); body.position.y = 0.21;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.14, 8), foilDark); top.position.y = 0.49;
+    const ant = rod(0.35, 0.008, alu); ant.position.set(0.05, 0.7, 0);
+    o.add(body, top, ant);
+    for (const s of [-1, 1]) {
+      const w = box(0.95, 0.012, 0.55, cellMat); w.position.set(s * 0.72, 0.42, 0); w.rotation.z = s * 0.12; o.add(w);
+      const arm = rod(0.3, 0.012, alu); arm.rotation.z = Math.PI / 2; arm.position.set(s * 0.26, 0.42, 0); o.add(arm);
+    }
+    placed.push(o);
+  }
+  // Laser Ranging Retroreflector: 46 x 46 cm array of 100 fused-silica corner cubes, tilted to Earth
+  {
+    const o = at(12, LADDER - 0.9, -0.5);
+    const base = box(0.62, 0.06, 0.4, white); base.position.y = 0.03;
+    const panel = new THREE.Group(); panel.position.set(0, 0.22, 0); panel.rotation.x = -0.65;
+    panel.add(box(0.46, 0.04, 0.46, alu));
+    const cube = new THREE.MeshStandardMaterial({ color: 0x222833, metalness: 1, roughness: 0.05 });
+    const cg = new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12);
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const m = new THREE.Mesh(cg, cube); m.position.set(-0.2 + i * 0.0445, 0.026, -0.2 + j * 0.0445); panel.add(m); }
+    const leg = rod(0.26, 0.01, alu); leg.position.set(0, 0.12, 0.12); leg.rotation.x = 0.5;
+    o.add(base, panel, leg);
+    placed.push(o);
+  }
+  // Solar Wind Composition experiment: aluminium foil 30 x 140 cm on a telescoping pole, facing the sun
+  {
+    const o = at(7.5, LADDER + 0.3, Math.atan2(sunDir.x, sunDir.z));
+    const pole = rod(1.65, 0.012, alu); pole.position.y = 0.82;
+    const foil = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 1.4, 1, 12), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 1, roughness: 0.18, side: THREE.DoubleSide }));
+    const fp = foil.geometry.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getY(i) * 6) * 0.012);
+    foil.geometry.computeVertexNormals(); foil.position.set(0, 0.9, 0.02);
+    const xbar = rod(0.32, 0.008, alu); xbar.rotation.z = Math.PI / 2; xbar.position.y = 1.6;
+    o.add(pole, foil, xbar);
+    placed.push(o);
+  }
+  // Westinghouse lunar TV camera on its tripod, cable back to the LM's equipment bay
+  let tvPos;
+  {
+    const o = at(18, LADDER + 1.6, -(LADDER + 1.6) - Math.PI / 2);
+    for (let k = 0; k < 3; k++) {
+      const a = k * Math.PI * 2 / 3, leg = rod(1.25, 0.011, alu);
+      leg.position.set(Math.cos(a) * 0.22, 0.58, Math.sin(a) * 0.22); leg.rotation.set(Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36); o.add(leg);
+    }
+    const cam = box(0.27, 0.17, 0.43, foilDark); cam.position.y = 1.22;
+    const lens = rod(0.12, 0.045, new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.4, roughness: 0.3 })); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.22, -0.27);
+    const hood = box(0.29, 0.03, 0.46, gold); hood.position.y = 1.32;
+    o.add(cam, lens, hood);
+    placed.push(o); tvPos = o.position.clone();
+  }
+  // the TV cable: a flat curve lying on the regolith from the tripod to the descent stage
+  {
+    const a0 = new THREE.Vector2(tvPos.x, tvPos.z), a1 = new THREE.Vector2(Math.cos(LADDER + 1.2) * 2.6, Math.sin(LADDER + 1.2) * 2.6);
+    const pts = [];
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, x = a0.x + (a1.x - a0.x) * t + Math.sin(t * 9.0) * 0.35 * Math.sin(t * Math.PI), z = a0.y + (a1.y - a0.y) * t + Math.cos(t * 7.0) * 0.3 * Math.sin(t * Math.PI);
+      pts.push(new THREE.Vector3(x, groundAt(x, z) + 0.006, z));
+    }
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.0045, 6), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.6 }));
+    cable.receiveShadow = true; grp.add(cable);
+  }
+  for (const o of placed) grp.add(o);
+  grp.traverse((o) => { if (o.isMesh) { if (!o.receiveShadow) o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 1); o.layers.enable(2); } });
+  return { grp, placed };
+}
+const hardware = makeSurfaceHardware();
+scene.add(hardware.grp);
+for (const o of hardware.placed) world.objs.push({ o, y: o.position.y });
+
+// Landing-probe rods: 1.7 m sensing probes hung under three footpads (not the ladder leg);
+// they bent and folded back when Eagle touched down.
+function addFootpadProbes(lm, baseY) {
+  const box = new THREE.Box3().setFromObject(lm), minY = box.min.y;
+  const pads = [[], [], [], []];
+  const v = new THREE.Vector3();
+  lm.traverse((o) => {
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i += 3) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      if (v.y > minY + 0.25 || Math.hypot(v.x, v.z) < 2.5) continue;
+      const q = ((Math.round(Math.atan2(v.z, v.x) / (Math.PI / 2)) % 4) + 4) % 4;
+      pads[q].push(v.clone());
+    }
+  });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xb8b2a6, metalness: 0.8, roughness: 0.4 });
+  const out = new THREE.Group();
+  pads.forEach((list, q) => {
+    if (!list.length) return;
+    const c = list.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / list.length);
+    const ang = Math.atan2(c.z, c.x);
+    if (Math.abs(Math.atan2(Math.sin(ang - LADDER), Math.cos(ang - LADDER))) < 0.5) return; // ladder leg had none
+    const rr = Math.hypot(c.x, c.z);
+    const pts = [];
+    for (let i = 0; i <= 16; i++) { // drops under the pad, kinks, and lies back along the ground
+      const t = i / 16, out2 = rr + 0.25 + t * 1.2, side = Math.sin(t * 3) * 0.12;
+      const x = Math.cos(ang) * out2 - Math.sin(ang) * side, z = Math.sin(ang) * out2 + Math.cos(ang) * side;
+      const gy = groundAt(x, z) + 0.014 - baseY; // lie on the regolith, in the LM's local frame
+      const y = i === 0 ? minY + 0.12 : Math.max(gy, minY + 0.12 - t * 1.2);
+      pts.push(new THREE.Vector3(x, y, z));
+    }
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.016, 6), mat);
+    m.castShadow = true; m.receiveShadow = true; m.layers.enable(2); out.add(m);
+  });
+  return out;
+}
+
 // Collapse a many-part model into one mesh per material. The NASA LM arrives as 134 meshes,
 // which is 134 draw calls for every pass (camera, sun shadow, static shadow); merged it is 7.
 // (The editor's Info panel counts draw calls for exactly this reason.)
@@ -541,6 +671,8 @@ loadAny(['/_blob/d5ffdfbdf2cc6dfdef112e75ebe1b540', 'lm.glb'], 'Lunar Module').t
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; gsum += groundAt(Math.cos(a) * 3.0, Math.sin(a) * 3.0); gn++; }
   lmGroup.add(lm);
   lmGroup.position.y = gsum / gn - box.min.y - 0.04;
+  lm.updateMatrixWorld(true);
+  lmGroup.add(addFootpadProbes(lm, lmGroup.position.y));
   world.objs.push({ o: lmGroup, y: lmGroup.position.y });
   world.lm = lm;
   renderStatic();
@@ -639,6 +771,9 @@ const places = () => {
     flag: { p: [Math.cos(la + 0.6) * 9.6 + 0.4, 0.004, Math.sin(la + 0.6) * 9.6 + 0.6], look: [Math.cos(la + 0.6) * 9.6, 1.6, Math.sin(la + 0.6) * 9.6] },
     cmwin: null, cmin: null,
     high: { p: [60, 140, 90], look: [-6, 0, 4] },
+    lw: { p: [LW.x - LW.R * 0.95, 1.8, LW.z + 3], look: [LW.x + 2, 0.3, LW.z] },
+    easep: { p: [Math.cos(la - 0.95) * 10.2, 0.9, Math.sin(la - 0.95) * 10.2], look: [Math.cos(la - 0.8) * 14.2, 0.1, Math.sin(la - 0.8) * 14.2] },
+    tv: { p: [Math.cos(la + 1.5) * 15.3, 1.4, Math.sin(la + 1.5) * 15.3], look: [Math.cos(la + 1.6) * 18, 1.0, Math.sin(la + 1.6) * 18] },
   };
   const toW = (x, y, z) => cmGroup.localToWorld(new THREE.Vector3(x, y, z));
   const sc = cmShellObj.grp.scale.x;
