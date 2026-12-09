@@ -10,7 +10,8 @@ It's built with [three.js](https://threejs.org/) (r187). The terrain is procedur
 - **Desktop:** `W A S D` or the arrow keys fly where you look, and you drag the mouse to look. `Space`/`E` goes up and `Q`/`Shift` goes down. The scroll wheel changes speed.
 - The **Places** menu jumps you to spots like the first bootprint, the LM footpad, the flag, the Command Module hatch and the inside of the capsule.
 
-Add `?stats` to the URL to show frame rate, draw calls and triangle count.
+- **Stats:** Places → Show stats (or add `?stats` to the URL) shows frame rate, draw calls and triangle count.
+- **AR (Android):** Places → See the Lander in your room opens `site/lm_ar.glb`, a life-size copy of the LM, in Google's Scene Viewer. Rebuild it with `node tools/make-ar-glb.mjs site/lm.glb site/lm_ar.glb` (needs `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions`, `meshoptimizer` and `sharp`).
 Add `?place=cmin` (or any Places id: ant, print, pad, lmtop, flag, cmwin, cmin, high) to open straight at that spot.
 
 ## Project layout

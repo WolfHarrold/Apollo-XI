@@ -835,11 +835,33 @@ let lastT = performance.now();
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), mv = new THREE.Vector3();
 let fpsAcc = 0, fpsN = 0, fpsT = 0, lowFrames = 0;
 let hudT = 0;
-// ?stats in the URL shows frame rate, draw calls and triangles (the editor's Viewport.Info)
-const STATS = new URLSearchParams(location.search).has('stats');
+// Stats readout: frame rate, draw calls, triangles and render scale (the editor's Viewport.Info).
+// Toggled from the menu, remembered on this device, or forced on with ?stats in the URL.
+let STATS = new URLSearchParams(location.search).has('stats');
+try { if (localStorage.getItem('moon.stats') === '1') STATS = true; } catch (e) { /* storage may be blocked */ }
 let statFrames = 0, statCalls = 0, statTris = 0, statT0 = performance.now();
-const statEl = STATS ? Object.assign(document.createElement('div'), { className: 'row' }) : null;
-if (STATS) { statEl.style.color = '#e8b04a'; document.querySelector('.hud').appendChild(statEl); }
+const statEl = $('stats');
+function setStats(on) {
+  STATS = on; statEl.hidden = !on; statFrames = 0; statT0 = performance.now();
+  statEl.textContent = on ? 'measuring…' : '';
+  $('statsBtn').setAttribute('aria-pressed', String(on));
+  $('statsBtn').firstChild.textContent = on ? 'Hide stats' : 'Show stats';
+  try { localStorage.setItem('moon.stats', on ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+$('statsBtn').onclick = () => { setStats(!STATS); $('places').hidden = true; };
+setStats(STATS);
+
+// AR: open the life-size Lunar Module in Google's Scene Viewer (Android). The page's frame
+// refuses camera access, so in-page WebXR can't run; Scene Viewer is the native AR viewer and
+// loads an AR-ready copy (no meshopt/webp, scaled to the real 7.04 m) from the public repo.
+{
+  const AR_GLB = 'https://raw.githubusercontent.com/WolfHarrold/Apollo-XI/main/site/lm_ar.glb';
+  const q = new URLSearchParams({ file: AR_GLB, mode: 'ar_preferred', resizable: 'true', title: 'Apollo 11 Lunar Module (life size)' });
+  const a = $('arBtn');
+  a.href = 'https://arvr.google.com/scene-viewer/1.0?' + q.toString();
+  if (!/Android/i.test(navigator.userAgent)) a.hidden = true;
+  a.addEventListener('click', () => { $('places').hidden = true; status.textContent = 'Opening the Lander in AR. Point your phone at the floor.'; });
+}
 function frame() {
   if (contextLost) { requestAnimationFrame(frame); return; }
   const nowT = performance.now(); const dt = Math.min((nowT - lastT) / 1000, 0.1); lastT = nowT;
