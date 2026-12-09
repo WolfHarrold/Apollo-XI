@@ -540,10 +540,15 @@ function makeSurfaceHardware() {
   let tvPos;
   {
     const o = at(18, LADDER + 1.6, -(LADDER + 1.6) - Math.PI / 2);
-    for (let k = 0; k < 3; k++) {
-      const a = k * Math.PI * 2 / 3, leg = rod(1.25, 0.011, alu);
-      leg.position.set(Math.cos(a) * 0.22, 0.58, Math.sin(a) * 0.22); leg.rotation.set(Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36); o.add(leg);
+    for (let k = 0; k < 3; k++) { // legs from a 0.55 m footprint up to the camera mount
+      const a = k * Math.PI * 2 / 3;
+      const foot = new THREE.Vector3(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55), top = new THREE.Vector3(Math.cos(a) * 0.04, 1.12, Math.sin(a) * 0.04);
+      const dir = top.clone().sub(foot), leg = rod(dir.length(), 0.011, alu);
+      leg.position.copy(foot).addScaledVector(dir, 0.5);
+      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      o.add(leg);
     }
+    const mount = rod(0.1, 0.03, alu); mount.position.y = 1.14; o.add(mount);
     const cam = box(0.27, 0.17, 0.43, foilDark); cam.position.y = 1.22;
     const lens = rod(0.12, 0.045, new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.4, roughness: 0.3 })); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.22, -0.27);
     const hood = box(0.29, 0.03, 0.46, gold); hood.position.y = 1.32;
