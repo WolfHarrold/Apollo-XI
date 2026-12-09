@@ -11,6 +11,7 @@ It's built with [three.js](https://threejs.org/) (r187). The terrain is procedur
 - The **Places** menu jumps you to spots like the first bootprint, the LM footpad, the flag, the Command Module hatch and the inside of the capsule.
 
 Add `?stats` to the URL to show frame rate, draw calls and triangle count.
+Add `?place=cmin` (or any Places id: ant, print, pad, lmtop, flag, cmwin, cmin, high) to open straight at that spot.
 
 ## Project layout
 

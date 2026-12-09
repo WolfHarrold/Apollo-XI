@@ -429,7 +429,17 @@ function makeCMShell() {
     onCone(2.3, a, q, 0.02);
   }
   grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 1); } });
-  return { grp, shell, yTop, tanA };
+  // outer radius of the hull at height y (unscaled), read off the same lathe profile:
+  // the heat-shield dish at the bottom, the 32.5 degree cone, then the docking tunnel
+  const radiusAt = (y) => {
+    if (y <= 0 || y >= pts[pts.length - 1][1]) return 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [r0, y0] = pts[i - 1], [r1, y1] = pts[i];
+      if (y <= y1) return y1 > y0 ? r0 + (r1 - r0) * (y - y0) / (y1 - y0) : Math.max(r0, r1);
+    }
+    return 0;
+  };
+  return { grp, shell, yTop, tanA, radiusAt };
 }
 
 // ---------- assets ----------
@@ -537,34 +547,54 @@ loadAny(['/_blob/d5ffdfbdf2cc6dfdef112e75ebe1b540', 'lm.glb'], 'Lunar Module').t
 }).catch((e) => { status.textContent = 'Could not load the Lunar Module: ' + e.message; });
 
 let cmInside = null; // {center, radius, yMin, yMax}
+const HATCH_TURN = +(new URLSearchParams(location.search).get('turn') ?? Math.PI / 2);
 loadAny(['/_blob/6ace951d0d013335df975a0bbf47dd67', 'cm_interior.glb'], 'Capsule interior').then((g) => {
   const it = g.scene;
-  it.scale.setScalar(0.01);
-  it.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(it);
-  const ctr = box.getCenter(new THREE.Vector3());
-  it.position.set(-ctr.x, -box.min.y + 0.36, -ctr.z);
+  it.scale.setScalar(0.01); // the Smithsonian scan is in centimetres (its 81 cm docking tunnel checks out)
   it.traverse((o) => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.castShadow = false; o.receiveShadow = false; } });
-  // fit the shell around the scan: sample radius vs height
   it.updateMatrixWorld(true);
-  let need = 1;
-  const v = new THREE.Vector3();
+  // Sample the scan once. The capsule's true axis runs through the docking tunnel at the top;
+  // the bounding-box centre sits ~30 cm off it (the hatch and couch side bulge out), which is
+  // what used to force the outer shell up to 1.5x real size.
+  const pts = [], v = new THREE.Vector3();
+  let yMin = Infinity, yMax = -Infinity;
   it.traverse((o) => {
     if (!o.isMesh) return;
     const p = o.geometry.attributes.position;
-    for (let i = 0; i < p.count; i += 37) {
-      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
-      const rad = Math.hypot(v.x, v.z);
-      const shellR = v.y < 0.58 ? 1.9 : Math.max(0.42, 1.92 - (v.y - 0.58) * cmShellObj.tanA);
-      need = Math.max(need, (rad + 0.05) / shellR);
-    }
+    for (let i = 0; i < p.count; i += 11) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); yMin = Math.min(yMin, v.y); yMax = Math.max(yMax, v.y); }
   });
-  cmShellObj.grp.scale.setScalar(need);
-  const b2 = new THREE.Box3().setFromObject(it);
-  cmGroup.add(it);
-  world.interior = it;
-  cmInside = { yMin: b2.min.y, yMax: b2.max.y, scale: need }; console.log('cm fit scale', need.toFixed(3), b2.min.y.toFixed(2), b2.max.y.toFixed(2));
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < pts.length; i += 3) if (pts[i + 1] > yMax - 0.22) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 2]); z1 = Math.max(z1, pts[i + 2]); }
+  const ax = (x0 + x1) / 2, az = (z0 + z1) / 2;
+  // Find the floor height and the smallest hull scale that still encloses the scan (2 cm clearance).
+  // A point (r, h) is inside the hull scaled by s when r < s * radiusAt(h / s).
+  const R = cmShellObj.radiusAt, N = pts.length / 3;
+  const rad = new Float32Array(N), hgt = new Float32Array(N);
+  for (let i = 0; i < N; i++) { rad[i] = Math.hypot(pts[i * 3] - ax, pts[i * 3 + 2] - az) + 0.02; hgt[i] = pts[i * 3 + 1] - yMin; }
+  const fits = (s, off) => { for (let i = 0; i < N; i++) if (rad[i] >= s * R((hgt[i] + off) / s)) return false; return true; };
+  let best = { s: 1.6, off: 0.36 };
+  for (let off = 0.04; off <= 0.5; off += 0.02) {
+    if (fits(1, off)) { best = { s: 1, off }; break; }
+    let lo = 1, hi = best.s;
+    if (!fits(hi, off)) continue;
+    for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (fits(m, off)) hi = m; else lo = m; }
+    if (hi < best.s) best = { s: hi, off };
+  }
+  it.position.set(-ax, -yMin + best.off, -az);
+  cmShellObj.grp.scale.setScalar(best.s);
+  it.updateMatrixWorld(true);
+  // turn the scan so its side hatch lines up with the hatch on the outer hull (+X)
+  const pivot = new THREE.Group(); pivot.rotation.y = HATCH_TURN; pivot.add(it);
+  pivot.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(pivot);
+  cmGroup.add(pivot);
+  world.interior = pivot;
+  cmInside = { yMin: b2.min.y, yMax: b2.max.y, scale: best.s };
+  console.log('cm fit: hull scale', best.s.toFixed(3), 'floor', best.off.toFixed(2));
   renderStatic();
+  // ?place=cmin (or any Places id) opens straight at that spot once the capsule is in
+  const startAt = new URLSearchParams(location.search).get('place');
+  if (startAt) goTo(startAt, true);
 }).catch((e) => { status.textContent = 'Could not load the capsule interior: ' + e.message; });
 cmShellObj.grp.traverse((o) => o.layers.enable(2));
 flag.traverse((o) => o.layers.enable(2));
@@ -587,9 +617,8 @@ function insideCM(p) {
   _v.copy(p); cmGroup.worldToLocal(_v);
   const sc = cmShellObj.grp.scale.x;
   const y = _v.y / sc, r = Math.hypot(_v.x, _v.z) / sc;
-  if (y < 0.05 || y > cmShellObj.yTop + 0.3) return false;
-  const R = y < 0.58 ? 1.9 : 1.92 - (y - 0.58) * cmShellObj.tanA;
-  return r < R - 0.01;
+  if (y < 0.05) return false;
+  return r < cmShellObj.radiusAt(y) - 0.01;
 }
 
 // ---------- camera state & controls ----------
@@ -613,7 +642,7 @@ const places = () => {
   };
   const toW = (x, y, z) => cmGroup.localToWorld(new THREE.Vector3(x, y, z));
   const sc = cmShellObj.grp.scale.x;
-  const w = toW(Math.cos(0) * 2.6 * sc, 1.35 * sc, Math.sin(0) * 2.6 * sc);
+  const w = toW(Math.cos(0) * 3.9 * sc, 1.5 * sc, Math.sin(0) * 3.9 * sc);
   out.cmwin = { p: [w.x, w.y, w.z], look: toW(0, 1.3 * sc, 0).toArray(), abs: true };
   const ci = toW(0, cmInside ? (cmInside.yMin + cmInside.yMax) * 0.45 : 1.2, 0);
   const cl = toW(1, cmInside ? (cmInside.yMin + cmInside.yMax) * 0.42 : 1.1, 0);
@@ -713,27 +742,57 @@ function fmtLen(m) {
 const ASTRO_EYE = 1.6;
 
 // ---------- resize (rotation-safe) ----------
-// Size from the canvas box itself: on Android, innerWidth/innerHeight can lag a rotation,
-// so we re-check on every frame and on resize, orientationchange and visualViewport events.
-let viewW = 0, viewH = 0;
+// Size from the canvas box itself: on Android, innerWidth/innerHeight can lag a rotation.
+// Going full screen and locking landscape fires a burst of resizes while the phone animates;
+// resizing the WebGL drawing buffer on every one of those frames reallocates the colour and
+// (logarithmic) depth buffers again and again, which can exhaust GPU memory and lose the
+// context: that was the landscape full-screen crash. So the camera follows at once (the canvas
+// is CSS-stretched meanwhile) and the buffer is only resized once the size has settled.
+let viewW = 0, viewH = 0, bufW = 0, bufH = 0, bufPR = 0, settleT = 0, lastResizeAt = 0;
+const MAX_BUF_PIXELS = isTouch ? 2.2e6 : 8.3e6; // drawing-buffer cap (about 1700x1300 on phones)
 function viewSize() {
   const w = Math.round(canvas.clientWidth || innerWidth), h = Math.round(canvas.clientHeight || innerHeight);
   return [Math.max(1, w), Math.max(1, h)];
 }
+function applyBuffer() {
+  settleT = 0;
+  if (renderer.getContext().isContextLost()) return;
+  const pr = Math.min(pixelRatio, Math.sqrt(MAX_BUF_PIXELS / (viewW * viewH)));
+  if (viewW === bufW && viewH === bufH && pr === bufPR) return;
+  bufW = viewW; bufH = viewH; bufPR = pr;
+  renderer.setPixelRatio(pr);
+  renderer.setSize(viewW, viewH, false);
+}
 function fitView(force) {
   const [w, h] = viewSize();
   if (!force && w === viewW && h === viewH) return;
-  viewW = w; viewH = h;
+  viewW = w; viewH = h; lastResizeAt = performance.now();
   camera.aspect = w / h;
   camera.fov = w > h ? 60 : 70; // a slightly tighter lens in landscape so the wide view isn't fish-eyed
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
   document.body.classList.toggle('landscape', w > h);
+  if (!bufW) applyBuffer(); // first size: straight away
+  else { clearTimeout(settleT); settleT = setTimeout(applyBuffer, 220); }
 }
 addEventListener('resize', () => fitView());
-addEventListener('orientationchange', () => { fitView(); setTimeout(() => fitView(true), 250); setTimeout(() => fitView(true), 700); });
+addEventListener('orientationchange', () => { fitView(); setTimeout(() => fitView(), 400); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => fitView());
 fitView(true);
+
+// WebGL context loss (low GPU memory, app switching): keep the page alive and pick up again.
+let contextLost = false;
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault(); // tells the browser we will handle a restore
+  contextLost = true;
+  status.textContent = 'The graphics chip ran out of memory. Recovering…';
+}, false);
+canvas.addEventListener('webglcontextrestored', () => {
+  contextLost = false;
+  pixelRatio = Math.max(0.75, pixelRatio * 0.8); // come back a little lighter
+  bufW = bufH = bufPR = 0; applyBuffer();
+  status.textContent = '';
+  try { renderStatic(); } catch (e) { /* static shadows refresh on the next asset load */ }
+}, false);
 
 // fullscreen + landscape lock (only where the browser allows it)
 {
@@ -741,21 +800,33 @@ fitView(true);
   const el = document.documentElement;
   const canFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   if (!canFS || !isTouch) fsBtn.hidden = true;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let busy = false;
   fsBtn.onclick = async () => {
+    if (busy) return; // a double tap mid-transition used to stack two requests
+    busy = true;
     try {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (fsEl()) {
+        try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) { /* ignore */ }
         await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-        return;
+      } else {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        await Promise.resolve(req.call(el, { navigationUI: 'hide' }));
+        // lock only after the full-screen switch has finished, and never wait on it
+        if (screen.orientation && screen.orientation.lock && innerHeight > innerWidth) {
+          screen.orientation.lock('landscape').catch(() => { /* rotate by hand if the lock is refused */ });
+        }
       }
-      await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
-      try { await screen.orientation.lock('landscape'); } catch (e) { /* rotate by hand if the lock is refused */ }
     } catch (e) {
       fsBtn.hidden = true;
       status.textContent = 'Full screen is not allowed here. Turn your phone sideways and it will follow.';
+    } finally {
+      setTimeout(() => { busy = false; }, 600);
     }
-    setTimeout(() => fitView(true), 300);
   };
-  document.addEventListener('fullscreenchange', () => { fsBtn.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen'); setTimeout(() => fitView(true), 200); });
+  const onFS = () => { fsBtn.setAttribute('aria-label', fsEl() ? 'Exit full screen' : 'Full screen'); fitView(); };
+  document.addEventListener('fullscreenchange', onFS);
+  document.addEventListener('webkitfullscreenchange', onFS);
 }
 
 // ---------- main loop ----------
@@ -770,11 +841,17 @@ let statFrames = 0, statCalls = 0, statTris = 0, statT0 = performance.now();
 const statEl = STATS ? Object.assign(document.createElement('div'), { className: 'row' }) : null;
 if (STATS) { statEl.style.color = '#e8b04a'; document.querySelector('.hud').appendChild(statEl); }
 function frame() {
+  if (contextLost) { requestAnimationFrame(frame); return; }
   const nowT = performance.now(); const dt = Math.min((nowT - lastT) / 1000, 0.1); lastT = nowT;
   fitView();
   // fps-adaptive resolution
   fpsAcc += dt; fpsN++;
-  if (fpsAcc > 2) { const fps = fpsN / fpsAcc; if (fps < 32 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); fitView(true); } fpsAcc = 0; fpsN = 0; }
+  if (fpsAcc > 2) {
+    const fps = fpsN / fpsAcc;
+    // ignore slow frames right after a resize or rotation: they are the transition, not the scene
+    if (fps < 32 && pixelRatio > 0.75 && nowT - lastResizeAt > 2500) { pixelRatio = Math.max(0.75, pixelRatio * 0.85); applyBuffer(); }
+    fpsAcc = 0; fpsN = 0;
+  }
 
   let ground = groundAt(cam.pos.x, cam.pos.z);
   let alt = Math.max(cam.pos.y - ground, 0.0001);
