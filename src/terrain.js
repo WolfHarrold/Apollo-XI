@@ -2,6 +2,11 @@
 // Units are meters. LM sits at the origin.
 
 export const CM_POS = [-17.5, 13.0];
+// The NASA LM model is ~71% of true size (5.01 m tall). LM_S brings it to the real 7.04 m,
+// with footpads ~9 m apart. LM_PAD is the footpad ring radius at that scale.
+export const LM_S = 1.405;
+export const LM_PAD = 3.21 * LM_S;
+export const LADDER_BASE = LM_PAD + 1.4; // where the ladder trail starts, just off the pad
 export const MOON_R = 1737400;
 // Little West crater: ~33 m across, ~60 m east of the LM (+X is east, toward the morning sun)
 export const LW = { x: 60.0, z: -4.0, R: 16.5, dep: 4.2, rim: 0.85 };
@@ -51,12 +56,12 @@ export function buildFootprints(ladderAngle) {
   // trails: from the ladder base to a few places, plus scuffed area
   const rnd = (() => { let s = 12345; return () => (s = hsh(s + 0x9e3779b9)) / 4294967296; })();
   const la = ladderAngle;
-  const base = [Math.cos(la) * 4.6, Math.sin(la) * 4.6];
+  const base = [Math.cos(la) * LADDER_BASE, Math.sin(la) * LADDER_BASE];
   const targets = [
     [Math.cos(la + 0.6) * 9, Math.sin(la + 0.6) * 9],        // flag
     [Math.cos(la - 0.9) * 12, Math.sin(la - 0.9) * 12],      // experiment spot
     [CM_POS[0] * 0.82, CM_POS[1] * 0.82],                    // toward the CM
-    [Math.cos(la + 2.4) * 7, Math.sin(la + 2.4) * 7],        // around the LM
+    [Math.cos(la + 2.4) * (LM_PAD + 3.2), Math.sin(la + 2.4) * (LM_PAD + 3.2)], // around the LM
     [Math.cos(la - 2.2) * 15, Math.sin(la - 2.2) * 15],      // a crater rim walk
     [Math.cos(la - 0.75) * 15.5, Math.sin(la - 0.75) * 15.5], // seismometer
     [Math.cos(la + 1.6) * 18, Math.sin(la + 1.6) * 18],      // TV camera
@@ -80,7 +85,7 @@ export function buildFootprints(ladderAngle) {
   };
   for (const t of targets) { addTrail(base, t, (rnd() - 0.5) * 3); addTrail(t, base, (rnd() - 0.5) * 3); }
   for (let i = 0; i < 90; i++) {
-    const r = 3.6 + rnd() * 3.5, a = la + (rnd() - 0.5) * 2.2;
+    const r = LM_PAD + 0.4 + rnd() * 3.5, a = la + (rnd() - 0.5) * 2.2;
     prints.push([Math.cos(a) * r, Math.sin(a) * r, rnd() * 6.28, 0.01 + rnd() * 0.015]);
   }
   // first print (the hero print) just off the ladder pad
@@ -313,7 +318,7 @@ vec3 terrainH(vec2 p, float d, out float alb){
       float ang = atan(p.y, p.x);
       float streak = noised(vec2(ang * 9.0, rb * 0.15), 91u).x;
       float fade = smoothstep(12.0, 2.0, rb);
-      alb += fade * (0.07 + 0.05 * streak) - 0.06 * smoothstep(1.6, 0.0, rb);
+      alb += fade * (0.07 + 0.05 * streak) - 0.06 * smoothstep(2.25, 0.0, rb);
     }
   }
   return vec3(h, g);

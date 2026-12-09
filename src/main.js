@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N, LW } from './terrain.js';
+import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N, LW, LM_S, LM_PAD, LADDER_BASE } from './terrain.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -274,11 +275,38 @@ function rockGeo(detail, seed) {
     r *= 0.94 + 0.12 * u01(hsh(q + seed));
     p.setXYZ(i, v.x * r, v.y * r * 0.72, v.z * r);
   }
-  g.computeVertexNormals();
-  return g;
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  const m = mergeVertices(g); // smooth across faces instead of flat 320-facet gems
+  m.computeVertexNormals();
+  return m;
 }
-const rockMat = new THREE.MeshStandardMaterial({ color: 0x8c8882, roughness: 0.93, metalness: 0, flatShading: true });
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x8c8882, roughness: 0.93, metalness: 0 });
 patchStatic(rockMat, true);
+{ // pitted, chipped surface from a procedural bump in the rock's own space, so it scales with each rock
+  const prev = rockMat.onBeforeCompile;
+  rockMat.onBeforeCompile = (sh) => {
+    prev(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; varying float vRS;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vRP = position;\n #ifdef USE_INSTANCING\n vRS = length(instanceMatrix[0].xyz);\n #else\n vRS = 1.0;\n #endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRP; varying float vRS;
+float rh3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float rn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(rh3(i), rh3(i + vec3(1,0,0)), f.x), mix(rh3(i + vec3(0,1,0)), rh3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(rh3(i + vec3(0,0,1)), rh3(i + vec3(1,0,1)), f.x), mix(rh3(i + vec3(0,1,1)), rh3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float rockH(vec3 p){ return rn3(p * 3.0) * 0.5 + abs(rn3(p * 7.0) - 0.5) * 0.35 + rn3(p * 17.0) * 0.12 + rn3(p * 41.0) * 0.05; }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ float h = rockH(vRP) * vRS * 0.09;
+  vec2 dH = vec2(dFdx(h), dFdy(h));
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+  vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+  float det = dot(sx, r1) * faceDirection;
+  if (abs(det) > 1e-30) normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.86 + 0.28 * rn3(vRP * 5.0 + 3.0);');
+  };
+  rockMat.customProgramCacheKey = () => 'rock-bumped';
+}
+
 const ROCKS = [
   { cell: 0.004, s0: 0.0003, s1: 0.0014, R: 0.09, p: 0.22, det: 2 },
   { cell: 0.02, s0: 0.0015, s1: 0.007, R: 0.45, p: 0.26, det: 2 },
@@ -316,7 +344,7 @@ function updateRocks(cam, alt) {
       const rr = u01(hsh(hh + 3));
       const sz = c.s0 + (c.s1 - c.s0) * rr * rr * rr;
       const dl = Math.hypot(x, z);
-      if (ci >= 2 && dl < 3.6) continue; // keep the LM base clear of big stones
+      if (ci >= 2 && dl < LM_PAD + 0.4) continue; // keep the LM base clear of big stones
       if (ci >= 3 && Math.hypot(x - CM_POS[0], z - CM_POS[1]) < 2.6) continue;
       heightCPU(x, z, _h);
       _p.set(x, _h[0] - sz * 0.28, z);
@@ -557,7 +585,7 @@ function makeSurfaceHardware() {
   }
   // the TV cable: a flat curve lying on the regolith from the tripod to the descent stage
   {
-    const a0 = new THREE.Vector2(tvPos.x, tvPos.z), a1 = new THREE.Vector2(Math.cos(LADDER + 1.2) * 2.6, Math.sin(LADDER + 1.2) * 2.6);
+    const a0 = new THREE.Vector2(tvPos.x, tvPos.z), a1 = new THREE.Vector2(Math.cos(LADDER + 1.2) * 2.6 * LM_S, Math.sin(LADDER + 1.2) * 2.6 * LM_S);
     const pts = [];
     for (let i = 0; i <= 120; i++) {
       const t = i / 120, x = a0.x + (a1.x - a0.x) * t + Math.sin(t * 9.0) * 0.35 * Math.sin(t * Math.PI), z = a0.y + (a1.y - a0.y) * t + Math.cos(t * 7.0) * 0.3 * Math.sin(t * Math.PI);
@@ -585,7 +613,7 @@ function addFootpadProbes(lm, baseY) {
     const p = o.geometry.attributes.position;
     for (let i = 0; i < p.count; i += 3) {
       v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
-      if (v.y > minY + 0.25 || Math.hypot(v.x, v.z) < 2.5) continue;
+      if (v.y > minY + 0.25 * LM_S || Math.hypot(v.x, v.z) < 2.5 * LM_S) continue;
       const q = ((Math.round(Math.atan2(v.z, v.x) / (Math.PI / 2)) % 4) + 4) % 4;
       pads[q].push(v.clone());
     }
@@ -666,14 +694,108 @@ function mergeByMaterial(root) {
   return out;
 }
 
-let lmTop = 5.2;
+// ---------- LM surface dressing ----------
+// The NASA model's materials are flat colours. Real descent-stage blankets are crinkled gold
+// Kapton/Mylar: a mirror-ish metal full of creases. A procedural crease normal map (tiling) plus a
+// metalness/roughness map read from each texture's own colours makes the gold reflect like foil
+// while the painted decals (flag, UNITED STATES) stay paint.
+const crinkleNormal = (() => {
+  const S = 512, hgt = new Float32Array(S * S);
+  const vn = (x, y, sd, P) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const W = (i, j) => u01(hsh(((((ix + i) % P) + P) % P) * 7919 + ((((iy + j) % P) + P) % P) * 104729 + sd));
+    return (W(0, 0) * (1 - ux) + W(1, 0) * ux) * (1 - uy) + (W(0, 1) * (1 - ux) + W(1, 1) * ux) * uy; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let h = 0, a = 1, P = 6;
+    for (let o = 0; o < 5; o++) { const n = vn(x / S * P, y / S * P, 77 + o * 13, P); h += a * (1 - Math.abs(n * 2 - 1)); a *= 0.55; P *= 2; } // ridged noise = creases
+    hgt[y * S + x] = h;
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(S, S);
+  const H = (xx, yy) => hgt[((yy + S) % S) * S + ((xx + S) % S)];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * 2.2, dy = (H(x, y + 1) - H(x, y - 1)) * 2.2;
+    const l = Math.hypot(dx, dy, 1), i = (y * S + x) * 4;
+    img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+})();
+// Box-projected second UV set (about 0.8 m per tile) so a tiling map can run across faces whose
+// own UVs all point at one palette swatch.
+function addBoxUV1(geo) {
+  if (geo.attributes.uv1) return;
+  // per-triangle projection from the face's own normal (shared vertices take the last face's value,
+  // which only shows as a seam along edges)
+  const P = geo.attributes.position, I = geo.index, uv = new Float32Array(P.count * 2), k = 1 / 0.8;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const tri = I ? I.count / 3 : P.count / 3;
+  for (let f = 0; f < tri; f++) {
+    const i0 = I ? I.getX(f * 3) : f * 3, i1 = I ? I.getX(f * 3 + 1) : f * 3 + 1, i2 = I ? I.getX(f * 3 + 2) : f * 3 + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2);
+    n.subVectors(c, b).cross(b.clone().sub(a)).normalize();
+    const flat = Math.abs(n.y) > 0.75;
+    const hl = Math.hypot(n.x, n.z) || 1, tx = -n.z / hl, tz = n.x / hl;
+    for (const i of [i0, i1, i2]) {
+      const x = P.getX(i) * k, y = P.getY(i) * k, z = P.getZ(i) * k;
+      if (flat) uv.set([x, z], i * 2); else uv.set([x * tx + z * tz, y], i * 2);
+    }
+  }
+  geo.setAttribute('uv1', new THREE.BufferAttribute(uv, 2));
+}
+function dressLMMaterial(mat, mesh) {
+  if (!mat.isMeshStandardMaterial) return;
+  const img = mat.map && mat.map.image;
+  if (!img || !img.width) return;
+  const palette = img.width < 128 || img.height < 32; // a strip of flat colour swatches
+  if (palette && mesh && !mesh.geometry.attributes.uv1) { if (mesh.geometry.index) { const g0 = mesh.geometry; mesh.geometry = g0.toNonIndexed(); g0.dispose(); } addBoxUV1(mesh.geometry); } // unshared corners: each face keeps its own projection
+  if (mat.userData.dressed) return;
+  mat.userData.dressed = true;
+  // read the texture's colours; gold pixels become metal, everything else stays paint
+  const W = palette ? img.width : 256, H = palette ? img.height : Math.max(1, Math.round(256 * img.height / img.width));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.drawImage(img, 0, 0, W, H);
+  const d = c.getImageData(0, 0, W, H);
+  let gold = 0;
+  for (let i = 0; i < d.data.length; i += 4) {
+    const r = d.data[i], g = d.data[i + 1], b = d.data[i + 2];
+    const isGold = r > 120 && r > g * 1.15 && g > b * 1.5;
+    if (isGold) gold++;
+    d.data[i] = 0; d.data[i + 1] = isGold ? 95 : palette ? 120 : 200; d.data[i + 2] = isGold ? 255 : 0; d.data[i + 3] = 255; // G roughness, B metalness
+  }
+  if (palette ? gold === 0 : gold < W * H * 0.25) return; // no foil here
+  c.putImageData(d, 0, 0);
+  const mr = new THREE.CanvasTexture(cv);
+  mr.flipY = mat.map.flipY; mr.channel = mat.map.channel; mr.wrapS = mat.map.wrapS; mr.wrapT = mat.map.wrapT;
+  mr.repeat.copy(mat.map.repeat); mr.offset.copy(mat.map.offset); mr.colorSpace = THREE.NoColorSpace;
+  if (palette) { mr.magFilter = THREE.NearestFilter; mr.minFilter = THREE.NearestFilter; mr.generateMipmaps = false; }
+  mat.metalnessMap = mat.roughnessMap = mr; mat.metalness = 1; mat.roughness = 1;
+  const nm = crinkleNormal.clone();
+  if (palette) { nm.channel = 1; nm.repeat.set(1, 1); } else { nm.channel = mat.map.channel; nm.repeat.set(5, 5); }
+  mat.normalMap = nm; mat.normalScale.set(0.55, 0.55);
+  // creases belong to the foil: fade the normal map out where the metalness map says paint
+  const prevCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prevCompile) prevCompile.call(mat, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 nPaint = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(nPaint, normal, 0.08 + 0.92 * metalnessFactor));');
+  };
+  mat.customProgramCacheKey = () => 'lmfoil';
+  if (mat.specularColor) mat.specularColor.setScalar(1); // the model's specular boost was meant for paint
+  mat.envMapIntensity = 1.15;
+  mat.needsUpdate = true;
+  console.log('LM foil dressed:', mat.name);
+}
+
+let lmTop = 5.01 * LM_S;
 loadAny(['/_blob/d5ffdfbdf2cc6dfdef112e75ebe1b540', 'lm.glb'], 'Lunar Module').then((g) => {
   const lm = mergeByMaterial(g.scene);
-  lm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.layers.enable(2); if (o.material) { o.material.side = THREE.DoubleSide; useLunarEnv(o.material, 0.9); } } });
+  lm.scale.setScalar(LM_S); // real size: 7.04 m tall
+  lm.updateMatrixWorld(true);
+  lm.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.layers.enable(2); if (o.material) { o.material.side = THREE.DoubleSide; useLunarEnv(o.material, 0.9); dressLMMaterial(o.material, o); } } });
   const box = new THREE.Box3().setFromObject(lm);
   lmTop = box.max.y - box.min.y;
   let gsum = 0, gn = 0;
-  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; gsum += groundAt(Math.cos(a) * 3.0, Math.sin(a) * 3.0); gn++; }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; gsum += groundAt(Math.cos(a) * 3.0 * LM_S, Math.sin(a) * 3.0 * LM_S); gn++; }
   lmGroup.add(lm);
   lmGroup.position.y = gsum / gn - box.min.y - 0.04;
   lm.updateMatrixWorld(true);
@@ -767,11 +889,11 @@ let flight = null;
 
 const places = () => {
   const la = LADDER;
-  const fpx = Math.cos(la) * 5.3, fpz = Math.sin(la) * 5.3; // hero bootprint
+  const fpx = Math.cos(la) * (LADDER_BASE + 0.7), fpz = Math.sin(la) * (LADDER_BASE + 0.7); // hero bootprint
   const out = {
     ant: { p: [fpx + Math.cos(la) * 0.22 + 0.75, 0.0028, fpz + Math.sin(la) * 0.22 + 0.04], look: [0, 1.5, 0] },
     print: { p: [fpx + Math.cos(la) * 0.05, 0.05, fpz + Math.sin(la) * 0.05 + 0.18], look: [fpx, 0, fpz] },
-    pad: { p: [Math.cos(la) * 3.9 + 0.35, 0.03, Math.sin(la) * 3.9 + 0.3], look: [Math.cos(la) * 3.9, 0.1, Math.sin(la) * 3.9] },
+    pad: { p: [Math.cos(la) * (LM_PAD + 0.7) + 0.35, 0.03, Math.sin(la) * (LM_PAD + 0.7) + 0.3], look: [Math.cos(la) * (LM_PAD + 0.7), 0.1, Math.sin(la) * (LM_PAD + 0.7)] },
     lmtop: { p: [1.2, lmTop + 1.4, 1.6], look: [0, lmTop * 0.6, 0] },
     flag: { p: [Math.cos(la + 0.6) * 9.6 + 0.4, 0.004, Math.sin(la + 0.6) * 9.6 + 0.6], look: [Math.cos(la + 0.6) * 9.6, 1.6, Math.sin(la + 0.6) * 9.6] },
     cmwin: null, cmin: null,
