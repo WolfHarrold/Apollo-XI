@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N, LW, LM_S, LM_PAD, LADDER_BASE } from './terrain.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { makeLaunchSite, LAUNCH } from './launchsite.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -344,7 +345,8 @@ function updateRocks(cam, alt) {
       const rr = u01(hsh(hh + 3));
       const sz = c.s0 + (c.s1 - c.s0) * rr * rr * rr;
       const dl = Math.hypot(x, z);
-      if (ci >= 2 && dl < LM_PAD + 0.4) continue; // keep the LM base clear of big stones
+      if (ci >= 2 && dl < LM_PAD + 0.4) continue;
+      if (Math.hypot(x - LAUNCH.x, z - LAUNCH.z) < 52) continue; // the launch pad apron is swept clean // keep the LM base clear of big stones
       if (ci >= 3 && Math.hypot(x - CM_POS[0], z - CM_POS[1]) < 2.6) continue;
       heightCPU(x, z, _h);
       _p.set(x, _h[0] - sz * 0.28, z);
@@ -601,6 +603,15 @@ function makeSurfaceHardware() {
 const hardware = makeSurfaceHardware();
 scene.add(hardware.grp);
 for (const o of hardware.placed) world.objs.push({ o, y: o.position.y });
+const launch = makeLaunchSite({ groundAt, useLunarEnv });
+{ // ~90 small parts -> one mesh per material (the tower lattice is already one instanced mesh)
+  const merged = mergeByMaterial(launch.grp);
+  merged.position.copy(launch.grp.position);
+  merged.traverse((o) => { if (o.isMesh) { o.castShadow = o.material.roughness < 0.9; o.receiveShadow = true; } });
+  launch.grp = merged;
+}
+scene.add(launch.grp);
+world.objs.push({ o: launch.grp, y: launch.grp.position.y });
 
 // Landing-probe rods: 1.7 m sensing probes hung under three footpads (not the ladder leg);
 // they bent and folded back when Eagle touched down.
@@ -690,7 +701,7 @@ function mergeByMaterial(root) {
     out.add(mesh);
   }
   for (const o of keep) { o.updateMatrixWorld(true); m.multiplyMatrices(inv, o.matrixWorld); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); out.add(o); }
-  console.log('LM merged:', [...groups.values()].reduce((s, a) => s + a.length, 0), 'meshes ->', groups.size, '(+', keep.length, 'kept)');
+  console.log('merged:', [...groups.values()].reduce((s, a) => s + a.length, 0), 'meshes ->', groups.size, '(+', keep.length, 'kept)');
   return out;
 }
 
@@ -921,6 +932,8 @@ const places = () => {
     flag: { p: [Math.cos(la + 0.6) * 9.6 + 0.4, 0.004, Math.sin(la + 0.6) * 9.6 + 0.6], look: [Math.cos(la + 0.6) * 9.6, 1.6, Math.sin(la + 0.6) * 9.6] },
     cmwin: null, cmin: null,
     high: { p: [60, 140, 90], look: [-6, 0, 4] },
+    starship: { p: [LAUNCH.x + 150, 2.5, LAUNCH.z + 70], look: [LAUNCH.x - 6, 75, LAUNCH.z] },
+    towertop: { p: [LAUNCH.x - 24 + 26, launch.top + 175, LAUNCH.z + 34], look: [LAUNCH.x, launch.top + 128, LAUNCH.z], abs: true },
     lw: { p: [LW.x - LW.R * 0.95, 1.8, LW.z + 3], look: [LW.x + 2, 0.3, LW.z] },
     easep: { p: [Math.cos(la - 0.95) * 10.2, 0.9, Math.sin(la - 0.95) * 10.2], look: [Math.cos(la - 0.8) * 14.2, 0.1, Math.sin(la - 0.8) * 14.2] },
     tv: { p: [Math.cos(la + 1.5) * 15.3, 1.4, Math.sin(la + 1.5) * 15.3], look: [Math.cos(la + 1.6) * 18, 1.0, Math.sin(la + 1.6) * 18] },
