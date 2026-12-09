@@ -441,9 +441,9 @@ function makeCMShell() {
     obj.lookAt(Math.cos(ang) * (rad + 5), y + 5 * tanA, Math.sin(ang) * (rad + 5));
     grp.add(obj);
   };
-  const winAngles = [-1.2, -0.42, 0.0, 0.42, 1.2];
+  const winAngles = [-1.2, -0.42, 0.42, 1.2]; // the centre window is part of the hatch
   winAngles.forEach((a, i) => {
-    const sq = i === 1 || i === 3;
+    const sq = i === 1 || i === 2;
     const geo = sq ? new THREE.BoxGeometry(0.26, 0.22, 0.02) : new THREE.CylinderGeometry(0.11, 0.11, 0.02, 32).rotateX(Math.PI / 2);
     onCone(sq ? 1.9 : 1.35, a, new THREE.Mesh(geo, glass));
     const ring = sq ? new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.012), rimM) : new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 8, 32), rimM);
@@ -467,7 +467,7 @@ function makeCMShell() {
     }
     return 0;
   };
-  return { grp, shell, yTop, tanA, radiusAt };
+  return { grp, shell, yTop, tanA, radiusAt, hatch };
 }
 
 // ---------- assets ----------
@@ -855,6 +855,29 @@ loadAny(['/_blob/6ace951d0d013335df975a0bbf47dd67', 'cm_interior.glb'], 'Capsule
   const startAt = new URLSearchParams(location.search).get('place');
   if (startAt) goTo(startAt, true);
 }).catch((e) => { status.textContent = 'Could not load the capsule interior: ' + e.message; });
+
+// The real crew hatch (Smithsonian scan, CC0): replaces the painted stand-in panel on the hull.
+// It sits in the cone wall with its outer face flush with the heat shield, so from inside it
+// closes the opening in the interior scan as well.
+const HATCH_FLIP = !new URLSearchParams(location.search).has('hatchflip'); // inner face (gearbox) toward the cabin
+loadAny(['/_blob/6c19e61101d414feb4056fa515f25465', 'hatch.glb'], 'Crew hatch').then((g) => {
+  const h = g.scene;
+  h.traverse((o) => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 0.8); o.layers.enable(2); } });
+  const box = new THREE.Box3().setFromObject(h), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const inner = new THREE.Group(); inner.add(h); h.position.sub(c); // centre it; the scan is tall in Y and thin in Z
+  if (HATCH_FLIP) inner.rotation.y = Math.PI;
+  const holder = new THREE.Group(); holder.add(inner);
+  const y = 1.25, ang = 0, R = cmShellObj.radiusAt(y), tanA = cmShellObj.tanA, depth = sz.z * 0.5;
+  const nrm = new THREE.Vector3(Math.cos(ang), tanA, Math.sin(ang)).normalize(); // outward normal of the cone wall
+  holder.position.set(Math.cos(ang) * R, y, Math.sin(ang) * R).addScaledVector(nrm, -depth + 0.07); // flat hatch vs curved wall: sit a little proud
+  holder.lookAt(holder.position.clone().add(nrm)); // local +Z points out of the capsule
+  holder.scale.setScalar(cmShellObj.grp.scale.x);
+  holder.position.multiplyScalar(cmShellObj.grp.scale.x);
+  cmGroup.add(holder);
+  cmShellObj.hatch.visible = false;
+  world.hatch = holder;
+  renderStatic();
+}).catch((e) => { console.warn('hatch', e); });
 cmShellObj.grp.traverse((o) => o.layers.enable(2));
 flag.traverse((o) => o.layers.enable(2));
 
