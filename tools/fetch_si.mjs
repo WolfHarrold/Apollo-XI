@@ -42,5 +42,14 @@ for (const [name, uuid] of Object.entries(PKGS)) {
     }
   }
 }
+// list the full-resolution download links on the object pages (for the exterior scan)
+for (const page of ['https://3d.si.edu/object/3d/command-module-apollo-11:d8c63e8a-4ebc-11ea-b77f-2e728ce88125']) {
+  try {
+    const r = await fetch(page); const html = await r.text(); log.push(`${r.status} ${page}`);
+    const links = [...new Set(html.match(/https?:[^"'\s<>]+\.(zip|obj|glb|gltf|usdz)/gi) || [])];
+    for (const l of links) log.push(`  link ${l}`);
+    fs.writeFileSync(path.join(OUT, 'cm-page.html'), html);
+  } catch (e) { log.push(`ERR ${page} ${e}`); }
+}
 fs.writeFileSync(path.join(OUT, 'fetch-log.txt'), log.join('\n') + '\n');
 console.log(log.join('\n'));
