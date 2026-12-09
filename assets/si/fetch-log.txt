@@ -1,0 +1,32 @@
+200 https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/document.json
+200 model0 Web3D Low https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-hull-uvs-150k-1024-low.glb
+  saved 1235148 bytes
+200 model0 Web3D Medium https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-hull-uvs-150k-2048-medium.glb
+  saved 2216392 bytes
+200 model0 Web3D High https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-hull-uvs-150k-4096-high.glb
+  saved 5421008 bytes
+200 model1 Web3D Low https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-seats-uvs-150k-1024-low.glb
+  saved 1471604 bytes
+200 model1 Web3D Medium https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-seats-uvs-150k-2048-medium.glb
+  saved 2450988 bytes
+200 model1 Web3D High https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-seats-uvs-150k-4096-high.glb
+  saved 5658420 bytes
+200 model2 Web3D Low https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-panel-uvs-150k-1024-low.glb
+  saved 2334440 bytes
+200 model2 Web3D Medium https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-panel-uvs-150k-2048-medium.glb
+  saved 3646656 bytes
+200 model2 Web3D High https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-panel-uvs-150k-4096-high.glb
+  saved 7990144 bytes
+200 model3 Web3D Low https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-graffiti-uvs-150k-512-low.glb
+  saved 112744 bytes
+200 model3 Web3D Medium https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-graffiti-uvs-150k-1024-medium.glb
+  saved 293216 bytes
+200 model3 Web3D High https://3d-api.si.edu/content/document/3d_package:d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior-graffiti-uvs-150k-2048-high.glb
+  saved 882592 bytes
+200 https://3d-api.si.edu/content/document/3d_package:e7514eea-3f12-490d-a2d0-999f2a1a70f7/document.json
+200 model0 Web3D Low https://3d-api.si.edu/content/document/3d_package:e7514eea-3f12-490d-a2d0-999f2a1a70f7/apollo-11-command-module-hatch-150k-1024-low.glb
+  saved 1182500 bytes
+200 model0 Web3D Medium https://3d-api.si.edu/content/document/3d_package:e7514eea-3f12-490d-a2d0-999f2a1a70f7/apollo-11-command-module-hatch-150k-2048-medium.glb
+  saved 2578556 bytes
+200 model0 Web3D High https://3d-api.si.edu/content/document/3d_package:e7514eea-3f12-490d-a2d0-999f2a1a70f7/apollo-11-command-module-hatch-150k-4096-high.glb
+  saved 6869908 bytes

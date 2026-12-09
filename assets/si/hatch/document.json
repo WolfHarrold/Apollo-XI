@@ -1,0 +1,1224 @@
+{
+ "asset": {
+  "type": "application/si-dpo-3d.document+json",
+  "version": "1.0",
+  "generator": "Voyager",
+  "copyright": "(c) Smithsonian Institution. All rights reserved."
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "units": "cm",
+   "name": "Scene",
+   "nodes": [
+    0,
+    1,
+    6
+   ],
+   "meta": 1,
+   "setup": 0
+  }
+ ],
+ "nodes": [
+  {
+   "translation": [
+    -2.9311531,
+    -7.9372209,
+    106.2331981
+   ],
+   "rotation": [
+    0.039343,
+    -0.0210037,
+    0.0008272,
+    0.9990046
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "name": "Camera",
+   "camera": 0
+  },
+  {
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    3.6382632,
+    3.6382632,
+    3.6382632
+   ],
+   "name": "Lights",
+   "children": [
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "translation": [
+    0,
+    0,
+    2
+   ],
+   "rotation": [
+    0.4829741,
+    -0.1070728,
+    0.1880998,
+    0.8484633
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "name": "Key",
+   "light": 0
+  },
+  {
+   "rotation": [
+    0.3546969,
+    0.163893,
+    -0.3861077,
+    0.8356136
+   ],
+   "name": "Fill #1",
+   "light": 1
+  },
+  {
+   "translation": [
+    0,
+    0,
+    1
+   ],
+   "rotation": [
+    0.9374013,
+    -0.3018693,
+    0.0532277,
+    0.1652891
+   ],
+   "name": "Fill #2",
+   "light": 2
+  },
+  {
+   "translation": [
+    1,
+    0,
+    -1
+   ],
+   "rotation": [
+    0.373256,
+    0.6426073,
+    -0.5786063,
+    0.3360813
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "name": "Rim",
+   "light": 3
+  },
+  {
+   "name": "apollo-11-command-module-hatch",
+   "model": 0,
+   "meta": 0
+  }
+ ],
+ "cameras": [
+  {
+   "type": "perspective",
+   "perspective": {
+    "yfov": 52,
+    "znear": 0.4262785,
+    "zfar": 426.2784726
+   }
+  }
+ ],
+ "lights": [
+  {
+   "color": [
+    1,
+    0.95,
+    0.9
+   ],
+   "intensity": 1,
+   "type": "directional",
+   "shadowEnabled": true
+  },
+  {
+   "color": [
+    0.9,
+    0.95,
+    1
+   ],
+   "intensity": 0.7,
+   "type": "directional",
+   "shadowEnabled": true
+  },
+  {
+   "color": [
+    0.8,
+    0.85,
+    1
+   ],
+   "intensity": 0.5,
+   "type": "directional"
+  },
+  {
+   "color": [
+    0.85,
+    0.9078313,
+    1
+   ],
+   "intensity": 1.7125,
+   "type": "directional"
+  }
+ ],
+ "models": [
+  {
+   "units": "m",
+   "translation": [
+    0.041337,
+    -0.0221867,
+    0.158359
+   ],
+   "rotation": [
+    -0.7288039,
+    -0.6846545,
+    0.0077243,
+    0.0057866
+   ],
+   "boundingBox": {
+    "min": [
+     -0.3871187,
+     -0.5431704,
+     -0.0187572
+    ],
+    "max": [
+     0.4373846,
+     0.4935017,
+     0.3264838
+    ]
+   },
+   "derivatives": [
+    {
+     "usage": "Web3D",
+     "quality": "Thumb",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-20k-512-thumb.glb",
+       "type": "Model",
+       "byteSize": 244848,
+       "numFaces": 20000,
+       "imageSize": 512
+      }
+     ]
+    },
+    {
+     "usage": "Web3D",
+     "quality": "Low",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-1024-low.glb",
+       "type": "Model",
+       "byteSize": 1182500,
+       "numFaces": 150000,
+       "imageSize": 1024
+      }
+     ]
+    },
+    {
+     "usage": "Web3D",
+     "quality": "Medium",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-2048-medium.glb",
+       "type": "Model",
+       "byteSize": 2578556,
+       "numFaces": 150000,
+       "imageSize": 2048
+      }
+     ]
+    },
+    {
+     "usage": "Web3D",
+     "quality": "High",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-4096-high.glb",
+       "type": "Model",
+       "byteSize": 6869908,
+       "numFaces": 150000,
+       "imageSize": 4096
+      }
+     ]
+    },
+    {
+     "usage": "Web3D",
+     "quality": "AR",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-2048-medium-100k-2048_draco.glb",
+       "type": "Model",
+       "byteSize": 2644704,
+       "numFaces": 100000,
+       "imageSize": 2048
+      }
+     ]
+    },
+    {
+     "usage": "Image2D",
+     "quality": "Thumb",
+     "assets": [
+      {
+       "uri": "scene-image-thumb.jpg",
+       "type": "Image",
+       "mimeType": "image/jpeg",
+       "byteSize": 18621,
+       "imageSize": 320
+      }
+     ]
+    },
+    {
+     "usage": "Image2D",
+     "quality": "Low",
+     "assets": [
+      {
+       "uri": "scene-image-low.jpg",
+       "type": "Image",
+       "mimeType": "image/jpeg",
+       "byteSize": 62157,
+       "imageSize": 640
+      }
+     ]
+    },
+    {
+     "usage": "Image2D",
+     "quality": "Medium",
+     "assets": [
+      {
+       "uri": "scene-image-medium.jpg",
+       "type": "Image",
+       "mimeType": "image/jpeg",
+       "byteSize": 216783,
+       "imageSize": 1280
+      }
+     ]
+    },
+    {
+     "usage": "Image2D",
+     "quality": "High",
+     "assets": [
+      {
+       "uri": "scene-image-high.jpg",
+       "type": "Image",
+       "mimeType": "image/jpeg",
+       "byteSize": 770490,
+       "imageSize": 2560
+      }
+     ]
+    },
+    {
+     "usage": "App3D",
+     "quality": "AR",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-2048-medium-100k-2048_std_draco.glb",
+       "type": "Model",
+       "byteSize": 2646488,
+       "numFaces": 100000,
+       "imageSize": 2048
+      }
+     ]
+    },
+    {
+     "usage": "iOSApp3D",
+     "quality": "AR",
+     "assets": [
+      {
+       "uri": "apollo-11-command-module-hatch-150k-2048-medium-100k-2048_std.usdz",
+       "type": "Model",
+       "byteSize": 5790944,
+       "numFaces": 100000,
+       "imageSize": 2048
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "R5yyldzRPq2u",
+     "title": "EVA Handle",
+     "lead": "In case a spacewalk was required, a handle was provided for astronauts to hold on to.",
+     "marker": "1",
+     "style": "Circle",
+     "position": [
+      0.2411545,
+      0.2447284,
+      0.1695713
+     ],
+     "direction": [
+      -0.2873051,
+      -0.0611145,
+      0.9558874
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "iumjajTMgKfy",
+     "title": "Hatch Frame",
+     "lead": "A thermal seal of the space between the inner structure and the heat shield openings was included around the edges of the hatch.",
+     "marker": "2",
+     "style": "Circle",
+     "position": [
+      0.4711696,
+      -0.332256,
+      0.0092926
+     ],
+     "direction": [
+      0.2876985,
+      -0.4881634,
+      -0.8239697
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "LhnkN4rzLNlw",
+     "title": "Hinges",
+     "lead": "The unified hatch was hinged and counterbalanced so it could be easily swung open with a push from inside.",
+     "marker": "3",
+     "style": "Circle",
+     "position": [
+      -0.3598243,
+      -0.1987568,
+      -0.0944426
+     ],
+     "direction": [
+      0.004045,
+      0.0552361,
+      -0.9984651
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "KVlyRBBNMqdR",
+     "title": "Pump Handle",
+     "lead": "Five pumps of this handle were required to open or close the latches that surrounded the hatch.",
+     "marker": "4",
+     "style": "Circle",
+     "position": [
+      0.2300037,
+      0.0833122,
+      -0.1369637
+     ],
+     "direction": [
+      0.0658937,
+      0.1613072,
+      -0.984702
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "Vm3ALUZ8SEp4",
+     "title": "Gear Box",
+     "lead": "The pump handle was connected to a device which mechanically operated the latches that secured the hatch to the spacecraft frame.",
+     "marker": "5",
+     "style": "Circle",
+     "position": [
+      0.2150413,
+      -0.1447969,
+      -0.1207332
+     ],
+     "direction": [
+      -0.1896074,
+      0.3267656,
+      -0.9258905
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "BVG74pQF1iPo",
+     "title": "Cabin Purge Port (inside)",
+     "lead": "If venting oxygen (or oxygen and nitrogen when on the launch pad) from the spacecraft were required, a venting port was provided on the hatch.",
+     "marker": "6",
+     "style": "Circle",
+     "position": [
+      -0.2249444,
+      -0.0248242,
+      0.0138707
+     ],
+     "direction": [
+      0.13964,
+      -0.0474673,
+      -0.989064
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "yhAC8SeKeBip",
+     "title": "Cabin Purge Port (outside)",
+     "lead": "If venting oxygen (or oxygen and nitrogen when on the launch pad) from the spacecraft were required, a venting port was provided on the hatch.",
+     "marker": "7",
+     "style": "Circle",
+     "position": [
+      -0.2537209,
+      -0.0459706,
+      0.1482232
+     ],
+     "direction": [
+      -0.077854,
+      -0.1054603,
+      0.9913712
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "jrkAEeZxXlOC",
+     "title": "Vent Valve (inside)",
+     "lead": "The valve to operate the purging mechanism was located on the inside of the hatch and could be operated from inside or, with a tool, from outside.",
+     "marker": "8",
+     "style": "Circle",
+     "position": [
+      -0.2273753,
+      0.122658,
+      -0.0366574
+     ],
+     "direction": [
+      0.184383,
+      0.0363741,
+      -0.9821812
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "oitKIiARGM1a",
+     "title": "Vent Valve (outside)",
+     "lead": "The valve to operate the purging mechanism was located on the inside of the hatch and could be operated from inside or, with a tool, from outside.",
+     "marker": "9",
+     "style": "Circle",
+     "position": [
+      -0.2863526,
+      0.0845381,
+      0.0985789
+     ],
+     "direction": [
+      -0.1673367,
+      -0.0293687,
+      0.9854623
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    },
+    {
+     "id": "NPcRnJJM7Lup",
+     "title": "Locking Tool Receptacle",
+     "lead": "The hatch’s latches could be opened or closed from the outside by inserting a special tool into this opening.",
+     "marker": "10",
+     "style": "Circle",
+     "position": [
+      0.2365343,
+      -0.1655724,
+      0.0991591
+     ],
+     "direction": [
+      -0.0136509,
+      0.1731718,
+      0.984797
+     ],
+     "scale": 0.01,
+     "color": [
+      0,
+      0.61,
+      0.87
+     ]
+    }
+   ]
+  }
+ ],
+ "metas": [
+  {
+   "images": [
+    {
+     "uri": "scene-image-thumb.jpg",
+     "quality": "Thumb",
+     "byteSize": 18621,
+     "width": 320,
+     "height": 320
+    },
+    {
+     "uri": "scene-image-low.jpg",
+     "quality": "Low",
+     "byteSize": 62157,
+     "width": 640,
+     "height": 640
+    },
+    {
+     "uri": "scene-image-medium.jpg",
+     "quality": "Medium",
+     "byteSize": 216783,
+     "width": 1280,
+     "height": 1280
+    },
+    {
+     "uri": "scene-image-high.jpg",
+     "quality": "High",
+     "byteSize": 770490,
+     "width": 2560,
+     "height": 2560
+    }
+   ]
+  },
+  {
+   "collection": {
+    "edanRecordId": "edanmdm:nasm_A19791810000",
+    "edanEntry": "{\"id\":\"edanmdm-nasm_A19791810000\",\"title\":\"Hatch, Crew, Apollo 11\",\"unitCode\":\"NASM\",\"linkedId\":\"0\",\"type\":\"edanmdm\",\"url\":\"edanmdm:nasm_A19791810000\",\"content\":{\"descriptiveNonRepeating\":{\"record_ID\":\"nasm_A19791810000\",\"online_media\":{\"mediaCount\":7,\"media\":[{\"thumbnail\":\"http://ids.si.edu/ids/deliveryService?id=NASM-A19791810000_PS01\",\"idsId\":\"NASM-A19791810000_PS01\",\"usage\":{\"access\":\"Not determined\"},\"type\":\"Images\",\"content\":\"http://ids.si.edu/ids/deliveryService?id=NASM-A19791810000_PS01\",\"text_equiv\":\"Trapezoid shaped metal Apollo 11 Crew Hatch door with handle\"},{\"thumbnail\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_01-000002\",\"idsId\":\"NASM-09C2666C62C32_01-000002\",\"usage\":{\"access\":\"Not determined\"},\"type\":\"Images\",\"content\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_01-000002\"},{\"thumbnail\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_02-000002\",\"idsId\":\"NASM-09C2666C62C32_02-000002\",\"usage\":{\"access\":\"Not determined\"},\"type\":\"Images\",\"content\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_02-000002\"},{\"thumbnail\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_03-000002\",\"idsId\":\"NASM-09C2666C62C32_03-000002\",\"usage\":{\"access\":\"Not determined\"},\"type\":\"Images\",\"content\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_03-000002\"},{\"thumbnail\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_04-000002\",\"idsId\":\"NASM-09C2666C62C32_04-000002\",\"usage\":{\"access\":\"Not determined\"},\"type\":\"Images\",\"content\":\"http://ids.si.edu/ids/deliveryService?id=NASM-09C2666C62C32_04-000002\"},{\"thumbnail\":\"https://airandspace.si.edu/webimages/collections/thumbnails/A19791810000.JPG\",\"idsId\":\"https://airandspace.si.edu/webimages/collections/full/A19791810000.JPG\",\"usage\":{\"access\":\"Usage conditions apply\"},\"type\":\"Images\",\"content\":\"https://airandspace.si.edu/webimages/collections/full/A19791810000.JPG\"},{\"thumbnail\":\"https://edan.si.edu/3d/icon.png\",\"content\":\"https://3d.si.edu/coming-soon\",\"type\":\"3D Image\"}]},\"unit_code\":\"NASM\",\"title_sort\":\"HATCH, CREW, APOLLO 11\",\"record_link\":\"https://airandspace.si.edu/collection/id/nasm_A19791810000\",\"title\":{\"label\":\"Object Name\",\"content\":\"Hatch, Crew, Apollo 11\"},\"metadata_usage\":{\"access\":\"Not determined\"},\"data_source\":\"National Air and Space Museum\"},\"indexedStructured\":{\"object_type\":[\"Components (objects)\",\"Manned spacecraft\"],\"geoLocation\":[{\"L1\":{\"type\":\"Continent\",\"content\":\" Pacific Ocean\"},\"L2\":{\"type\":\"Country\",\"content\":\"United States of America\"}}],\"name\":[\"Rockwell International Corporation\"],\"place\":[\"United States of America\"],\"usage_flag\":[\"Space\",\"Moon\",\"Spacecraft\",\"Apollo Program\",\"Human Spaceflight\",\"Missions\"],\"online_media_type\":[\"Images\"]},\"freetext\":{\"setName\":[{\"label\":\"See more items in\",\"content\":\"National Air and Space Museum Collection\"}],\"identifier\":[{\"label\":\"Inventory Number\",\"content\":\"A19791810000\"}],\"notes\":[{\"label\":\"Summary\",\"content\":\"This hatch was the main crew hatch on \\\"Columbia\\\" (CM-107), the Command Module flown on the historic Apollo 11 lunar landing mission. The Apollo hatch had to provide a perfect seal for proper cabin pressurization, thermal protection during re-entry, and water-tight conditions during splashdown and recovery. An example of the \\\"unified hatch\\\" designed following the fatal Apollo 204 fire in January 1967, the Apollo 11 hatch covered the side opening in both the pressurized cabin and the external heat shield that covered the spacecraft.\"},{\"label\":\"Summary\",\"content\":\"The hatch was transferred to the Smithsonian Institution by the NASA Johnson Space Center in 1970.\"}],\"creditLine\":[{\"label\":\"Credit Line\",\"content\":\"Transferred from the NASA-Johnson Space Center\"}],\"name\":[{\"label\":\"Manufacturer\",\"content\":\"Rockwell International Corporation\"}],\"place\":[{\"label\":\"Country of Origin\",\"content\":\"United States of America\"}],\"title\":[{\"label\":\"Title\",\"content\":\"Hatch, Crew, Apollo 11\"}],\"physicalDescription\":[{\"label\":\"Materials\",\"content\":\"Metal, glass\"},{\"label\":\"Dimensions\",\"content\":\"Overall: 2 ft. 5 1/2 in. × 3 ft. 3 3/8 in. × 10 5/8 in., 129.7kg (75 × 100 × 27cm, 286lb.)\"},{\"label\":\"Dimensions\",\"content\":\"Other (Window): 10 5/8in. (27cm)\"},{\"label\":\"Dimensions\",\"content\":\"Support (Display stand (2017)): 25.9kg (57lb.)\"}],\"dataSource\":[{\"label\":\"Data Source\",\"content\":\"National Air and Space Museum\"}],\"objectRights\":[{\"label\":\"Restrictions & Rights\",\"content\":\"Do not reproduce without permission from the Smithsonian Institution, National Air and Space Museum\"}],\"objectType\":[{\"label\":\"Type\",\"content\":\"SPACECRAFT-Manned-Parts & Structural Components\"}]}},\"hash\":\"27875d2e2f9214e268acdc3d75c4ba1c9b19132c\",\"docSignature\":\"0dd6c567505141cadb5434d76c27489f658fabf6_0775337c429e9d1e28bb96e42c73355f\",\"timestamp\":\"1579770721\",\"lastTimeUpdated\":\"1579770702\",\"status\":0,\"version\":\"\",\"publicSearch\":true,\"linkedContent\":{}}",
+    "title": "Hatch, Crew, Apollo 11",
+    "titles": {
+     "EN": "Hatch, Crew, Apollo 11"
+    }
+   },
+   "articles": [
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "uAGEhAqLXItl",
+     "uri": "articles/article-00.html",
+     "title": "Unified Hatch"
+    },
+    {
+     "id": "AUZP1VxnQbPX",
+     "uri": "articles/article-01.html",
+     "title": "Hatch, Crew, Apollo 11"
+    }
+   ]
+  }
+ ],
+ "setups": [
+  {
+   "interface": {
+    "visible": true,
+    "logo": true,
+    "menu": true,
+    "tools": true
+   },
+   "reader": {
+    "enabled": false,
+    "position": "Overlay"
+   },
+   "viewer": {
+    "shader": "Default",
+    "exposure": 1,
+    "gamma": 2
+   },
+   "navigation": {
+    "enabled": true,
+    "autoZoom": true,
+    "autoRotation": false,
+    "lightsFollowCamera": false,
+    "type": "Orbit",
+    "orbit": {
+     "orbit": [
+      4.5105363,
+      -722.4088896,
+      0
+     ],
+     "offset": [
+      0.001947,
+      0.0010527,
+      106.7547536
+     ],
+     "minOrbit": [
+      -90,
+      null,
+      null
+     ],
+     "maxOrbit": [
+      90,
+      null,
+      null
+     ],
+     "minOffset": [
+      null,
+      null,
+      0.1
+     ],
+     "maxOffset": [
+      null,
+      null,
+      10000
+     ]
+    }
+   },
+   "background": {
+    "style": "RadialGradient",
+    "color0": [
+     0.2,
+     0.25,
+     0.3
+    ],
+    "color1": [
+     0.01,
+     0.03,
+     0.05
+    ]
+   },
+   "floor": {
+    "visible": false,
+    "position": [
+     0,
+     -25,
+     0
+    ],
+    "size": 50,
+    "color": [
+     0.6,
+     0.75,
+     0.8
+    ],
+    "opacity": 0.5,
+    "receiveShadow": false
+   },
+   "grid": {
+    "visible": false,
+    "color": [
+     0.5,
+     0.7,
+     0.8
+    ]
+   },
+   "tape": {
+    "enabled": false,
+    "startPosition": [
+     -48.4303653,
+     -23.9310874,
+     5.6233127
+    ],
+    "startDirection": [
+     -0.2454378,
+     0.0067457,
+     0.9693889
+    ],
+    "endPosition": [
+     47.2476329,
+     -22.9853602,
+     4.977914
+    ],
+    "endDirection": [
+     0.2032333,
+     0.0023404,
+     0.9791275
+    ]
+   },
+   "slicer": {
+    "enabled": false,
+    "axis": "X",
+    "position": 0.5,
+    "inverted": false
+   },
+   "tours": [
+    {
+     "steps": [
+      {
+       "id": "L4RxpD",
+       "titles": {
+        "EN": "Unified Hatch"
+       }
+      },
+      {
+       "id": "tRbCrZ",
+       "titles": {
+        "EN": "EVA Handle"
+       }
+      },
+      {
+       "id": "sv9TUW",
+       "titles": {
+        "EN": "Locking Tool Receptacle"
+       }
+      },
+      {
+       "id": "la2MnK",
+       "titles": {
+        "EN": "Hatch Frame"
+       }
+      },
+      {
+       "id": "0kppLm",
+       "titles": {
+        "EN": "Pump Handle"
+       }
+      },
+      {
+       "id": "cP7XAz",
+       "titles": {
+        "EN": "Gear Box"
+       }
+      },
+      {
+       "id": "qcMMZp",
+       "titles": {
+        "EN": "Hinges"
+       }
+      },
+      {
+       "id": "R2y4Qg",
+       "titles": {
+        "EN": "Cabin Purge Port"
+       }
+      },
+      {
+       "id": "KDLSOn",
+       "titles": {
+        "EN": "Vent Valve"
+       }
+      },
+      {
+       "id": "xAEHiY",
+       "titles": {
+        "EN": "Vent Valve (outside)"
+       }
+      },
+      {
+       "id": "y0JZvf",
+       "titles": {
+        "EN": "Cabin Purge Port (outside)"
+       }
+      },
+      {
+       "id": "4OPReY",
+       "titles": {
+        "EN": "End"
+       }
+      }
+     ],
+     "title": "Hatch, Crew, Apollo 11",
+     "lead": "How did NASA fix the Hatch for safety?"
+    }
+   ],
+   "snapshots": {
+    "features": [
+     "reader",
+     "viewer",
+     "navigation"
+    ],
+    "targets": [
+     "scenes/0/setup/reader/enabled",
+     "scenes/0/setup/reader/articleId",
+     "scenes/0/setup/navigation/orbit",
+     "scenes/0/setup/navigation/offset",
+     "scenes/0/setup/viewer/annotationsVisible",
+     "scenes/0/setup/viewer/activeAnnotation",
+     "scenes/0/setup/viewer/activeTags",
+     "scenes/0/setup/viewer/shader",
+     "scenes/0/setup/viewer/exposure"
+    ],
+    "states": [
+     {
+      "id": "L4RxpD",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        17.116383,
+        -724.2251441,
+        0
+       ],
+       [
+        0,
+        0,
+        124.2764904
+       ],
+       false,
+       "",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "tRbCrZ",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -5.6507423,
+        -701.7928704,
+        0
+       ],
+       [
+        29.2959173,
+        18.5565682,
+        66.6962221
+       ],
+       true,
+       "R5yyldzRPq2u",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "sv9TUW",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -1.7269838,
+        -703.9457647,
+        0
+       ],
+       [
+        29.6350162,
+        -16.1311149,
+        61.7235974
+       ],
+       true,
+       "NPcRnJJM7Lup",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "la2MnK",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        3.6061859,
+        -581.5571983,
+        0
+       ],
+       [
+        -28.4047097,
+        -19.4207574,
+        79.827692
+       ],
+       true,
+       "iumjajTMgKfy",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "0kppLm",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -2.0005603,
+        -553.9533545,
+        0
+       ],
+       [
+        -18.4985442,
+        -1.1258683,
+        79.827692
+       ],
+       true,
+       "KVlyRBBNMqdR",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "cP7XAz",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -1.8179628,
+        -534.086013,
+        0
+       ],
+       [
+        -19.4697873,
+        -10.9462156,
+        64.2099629
+       ],
+       true,
+       "Vm3ALUZ8SEp4",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "qcMMZp",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -3.7140323,
+        -538.6754468,
+        0
+       ],
+       [
+        40.3496365,
+        -3.1349812,
+        79.827692
+       ],
+       true,
+       "LhnkN4rzLNlw",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "R2y4Qg",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -6.2749627,
+        -564.3553649,
+        0
+       ],
+       [
+        21.7241699,
+        1.6663802,
+        48.4500475
+       ],
+       true,
+       "BVG74pQF1iPo",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "KDLSOn",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -14.1491138,
+        -568.5197958,
+        0
+       ],
+       [
+        28.518283,
+        13.5676502,
+        48.4500475
+       ],
+       true,
+       "jrkAEeZxXlOC",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "xAEHiY",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        -4.4354628,
+        -752.5927396,
+        0
+       ],
+       [
+        -9.9879847,
+        2.1911012,
+        68.0444598
+       ],
+       true,
+       "oitKIiARGM1a",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "y0JZvf",
+      "values": [
+       false,
+       "uAGEhAqLXItl",
+       [
+        3.698991,
+        -729.2986219,
+        0
+       ],
+       [
+        -9.9879847,
+        2.1911012,
+        68.0444598
+       ],
+       true,
+       "yhAC8SeKeBip",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     },
+     {
+      "id": "4OPReY",
+      "values": [
+       true,
+       "uAGEhAqLXItl",
+       [
+        -0.7992278,
+        -723.4283592,
+        0
+       ],
+       [
+        1.9037672,
+        0.9557421,
+        122.793005
+       ],
+       false,
+       "",
+       "",
+       0,
+       1
+      ],
+      "curve": "EaseOutSine",
+      "duration": 3,
+      "threshold": 0
+     }
+    ]
+   }
+  }
+ ]
+}
