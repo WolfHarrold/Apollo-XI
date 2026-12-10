@@ -30,7 +30,7 @@ export function makeLaunchSite({ groundAt, useLunarEnv }) {
 
   {
     const depth = top - gMin + 1.5;
-    const slab = new THREE.Mesh(new THREE.CylinderGeometry(APRON_R, APRON_R + depth * 0.6, depth, 8, 1), concrete);
+    const slab = new THREE.Mesh(new THREE.CylinderGeometry(APRON_R, APRON_R + depth * 3, depth, 8, 1), concrete);
     slab.rotation.y = Math.PI / 8; slab.position.y = -depth / 2;
     slab.receiveShadow = true; grp.add(slab);
     // flame trench scorch under the mount

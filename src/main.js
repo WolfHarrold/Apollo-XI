@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N, LW, LM_S, LM_PAD, LADDER_BASE } from './terrain.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeLaunchSite, LAUNCH } from './launchsite.js';
+import { makeLunarBase, BASE } from './lunarbase.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -346,7 +347,8 @@ function updateRocks(cam, alt) {
       const sz = c.s0 + (c.s1 - c.s0) * rr * rr * rr;
       const dl = Math.hypot(x, z);
       if (ci >= 2 && dl < LM_PAD + 0.4) continue;
-      if (Math.hypot(x - LAUNCH.x, z - LAUNCH.z) < 52) continue; // the launch pad apron is swept clean // keep the LM base clear of big stones
+      if (Math.hypot(x - LAUNCH.x, z - LAUNCH.z) < 52) continue; // the launch pad apron is swept clean
+      if (ci >= 2 && x < -40 && z > -100 && base && base.clear(x, z)) continue; // base pads, buildings and roads // keep the LM base clear of big stones
       if (ci >= 3 && Math.hypot(x - CM_POS[0], z - CM_POS[1]) < 2.6) continue;
       heightCPU(x, z, _h);
       _p.set(x, _h[0] - sz * 0.28, z);
@@ -612,6 +614,14 @@ const launch = makeLaunchSite({ groundAt, useLunarEnv });
 }
 scene.add(launch.grp);
 world.objs.push({ o: launch.grp, y: launch.grp.position.y });
+const base = makeLunarBase({ groundAt, maxGround, useLunarEnv, sunDir, earthDir });
+{ // a few hundred parts -> one mesh per material
+  const merged = mergeByMaterial(base.grp);
+  merged.traverse((o) => { if (o.isMesh) { o.castShadow = !base.noCast.has(o.material); o.receiveShadow = true; o.frustumCulled = true; } });
+  base.grp = merged;
+}
+scene.add(base.grp);
+world.objs.push({ o: base.grp, y: 0 });
 
 // Landing-probe rods: 1.7 m sensing probes hung under three footpads (not the ladder leg);
 // they bent and folded back when Eagle touched down.
@@ -932,6 +942,9 @@ const places = () => {
     flag: { p: [Math.cos(la + 0.6) * 9.6 + 0.4, 0.004, Math.sin(la + 0.6) * 9.6 + 0.6], look: [Math.cos(la + 0.6) * 9.6, 1.6, Math.sin(la + 0.6) * 9.6] },
     cmwin: null, cmin: null,
     high: { p: [60, 140, 90], look: [-6, 0, 4] },
+    base: { p: [BASE.hub.x + 95, 3, BASE.hub.z - 70], look: [BASE.hub.x - 10, 14, BASE.hub.z + 10] },
+    solar: { p: [BASE.solar.x + 45, 4, BASE.solar.z - 60], look: [BASE.solar.x, 12, BASE.solar.z] },
+    pad2: { p: [BASE.pads[0].x + 70, 3, BASE.pads[0].z - 30], look: [BASE.pads[0].x, 22, BASE.pads[0].z] },
     starship: { p: [LAUNCH.x + 150, 2.5, LAUNCH.z + 70], look: [LAUNCH.x - 6, 75, LAUNCH.z] },
     towertop: { p: [LAUNCH.x - 24 + 26, launch.top + 175, LAUNCH.z + 34], look: [LAUNCH.x, launch.top + 128, LAUNCH.z], abs: true },
     lw: { p: [LW.x - LW.R * 0.95, 1.8, LW.z + 3], look: [LW.x + 2, 0.3, LW.z] },
