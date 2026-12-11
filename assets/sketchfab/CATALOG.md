@@ -1,6 +1,6 @@
 # Sketchfab models
 
-Fetched 2026-12-11T00:36:44.814Z (metadata only: no SKETCHFAB_TOKEN secret)
+Fetched 2026-12-11T01:02:48.239Z (metadata only: no SKETCHFAB_TOKEN secret)
 
 | Model | Author | License | Downloadable | Faces | File |
 |---|---|---|---|---|---|
@@ -14,6 +14,10 @@ Fetched 2026-12-11T00:36:44.814Z (metadata only: no SKETCHFAB_TOKEN secret)
 | [Astronaut by Jungle Jim](https://sketchfab.com/3d-models/astronaut-by-jungle-jim-c775a977606a4e4e990afe783c6bc845) | Jungle Jim | CC Attribution | yes | 68017 |  |
 | [Low Poly Sci-Fi Reactor Room / Cosmic Retro](https://sketchfab.com/3d-models/low-poly-sci-fi-reactor-room-cosmic-retro-d602eca7daf14800b9be92b41df53124) | PolynestLab Studio | not downloadable | no | 63644 |  |
 | [ISS Photogrammetry Interior](https://sketchfab.com/3d-models/iss-photogrammetry-interior-6a0ff2ea447347b2adcc813e1c9912a7) | VTX | CC Attribution-NonCommercial-ShareAlike | yes | 2493286 |  |
+| [moon](https://sketchfab.com/3d-models/moon-26cc0b7878bb4d919b68e2be399db466) | RenderX | CC Attribution | yes | 520192 |  |
+| [Falcon 9 - SpaceX](https://sketchfab.com/3d-models/falcon-9-spacex-394f7cf52d124bbd9db69f24d1ff2f08) | Stanley Creative | CC Attribution | yes | 157892 |  |
+| [1967 shelby ford mustang](https://sketchfab.com/3d-models/1967-shelby-ford-mustang-76dce4ea63b9406b83d8c34527bad530) | mohamedhussien | CC Attribution | yes | 33401 |  |
+| [For the Horde!](https://sketchfab.com/3d-models/for-the-horde-f5e1a947bc3442ca921f32fe10dd6bac) | gamewarming | not downloadable | no | 161675 |  |
 | [Astral Sword colors](https://sketchfab.com/3d-models/astral-sword-colors-4f6396fd270a44849c9fc3d67976c220) | average c-pen enjoyer | CC Attribution | yes | 11556 |  |
 | [Optimus Prime Weapons](https://sketchfab.com/3d-models/optimus-prime-weapons-97e6da809c1947358671a2b72702e0a5) | Eveston - Elite Big Speakerman - Hugo | CC Attribution | yes | 27390 |  |
 | [Fnaf SOTM Warehouse Deep Storage](https://sketchfab.com/3d-models/fnaf-sotm-warehouse-deep-storage-37ba2b2c1b074d279363b897a30ebc4a) | skylajade69 | CC Attribution | yes | 411596 |  |
@@ -37,61 +41,57 @@ Fetched 2026-12-11T00:36:44.814Z (metadata only: no SKETCHFAB_TOKEN secret)
 | [Space Docking unit one](https://sketchfab.com/3d-models/space-docking-unit-one-40baf8d95acb4288a2d036046dd53368) | Steven Kilby | CC Attribution | yes | 709716 |  |
 | [Moon Base 1](https://sketchfab.com/3d-models/moon-base-1-4a5b7fc7ae6c4c10b5c682f4de3bdea8) | Steven Kilby | CC Attribution | yes | 2151104 |  |
 | [space ships parts](https://sketchfab.com/3d-models/space-ships-parts-3b3ff9ec26244b80a9af96e0c6d45b0c) | tramkar | CC Attribution | yes | 180662 |  |
+| [Space Age Radio](https://sketchfab.com/3d-models/space-age-radio-a3c888aed8424954b8e93980cd107fc6) | Tom Seddon | CC Attribution | yes | 8064 |  |
+| [SpaceX Grasshopper](https://sketchfab.com/3d-models/spacex-grasshopper-35c07a68cdb246c59bb425610b934bf8) | Echo_3 | CC Attribution | yes | 56019 |  |
 
 ## Notes
 - profile stargazer9: 0 downloadable models
-- FAILED https://skfb.ly/oFRLK: could not resolve https://skfb.ly/oFRLK (landed on https://sketchfab.com/s/oFRLK)
-- FAILED https://skfb.ly/LJKp: could not resolve https://skfb.ly/LJKp (landed on https://skfb.ly/LJKp)
-- FAILED https://skfb.ly/onrHI: could not resolve https://skfb.ly/onrHI (landed on https://skfb.ly/onrHI)
-- FAILED https://skfb.ly/o7UJR: could not resolve https://skfb.ly/o7UJR (landed on https://skfb.ly/o7UJR)
-- FAILED https://skfb.ly/6DnoC: could not resolve https://skfb.ly/6DnoC (landed on https://skfb.ly/6DnoC)
-- FAILED https://skfb.ly/pQVp6: could not resolve https://skfb.ly/pQVp6 (landed on https://skfb.ly/pQVp6)
-- FAILED https://skfb.ly/oynoJ: could not resolve https://skfb.ly/oynoJ (landed on https://skfb.ly/oynoJ)
-- FAILED https://skfb.ly/pNGLw: could not resolve https://skfb.ly/pNGLw (landed on https://skfb.ly/pNGLw)
-- FAILED https://skfb.ly/6REAt: could not resolve https://skfb.ly/6REAt (landed on https://skfb.ly/6REAt)
-- FAILED https://skfb.ly/KGZP: could not resolve https://skfb.ly/KGZP (landed on https://skfb.ly/KGZP)
-- FAILED https://skfb.ly/6RSDn: could not resolve https://skfb.ly/6RSDn (landed on https://skfb.ly/6RSDn)
-- FAILED https://skfb.ly/6RIC9: could not resolve https://skfb.ly/6RIC9 (landed on https://skfb.ly/6RIC9)
-- FAILED https://skfb.ly/oyqxU: could not resolve https://skfb.ly/oyqxU (landed on https://skfb.ly/oyqxU)
-- FAILED https://skfb.ly/op9Hy: could not resolve https://skfb.ly/op9Hy (landed on https://skfb.ly/op9Hy)
-- FAILED https://skfb.ly/pzBMV: could not resolve https://skfb.ly/pzBMV (landed on https://skfb.ly/pzBMV)
-- FAILED https://skfb.ly/pHVtO: could not resolve https://skfb.ly/pHVtO (landed on https://skfb.ly/pHVtO)
-- FAILED https://skfb.ly/pHUQn: could not resolve https://skfb.ly/pHUQn (landed on https://skfb.ly/pHUQn)
-- FAILED https://skfb.ly/p8vLn: could not resolve https://skfb.ly/p8vLn (landed on https://skfb.ly/p8vLn)
-- FAILED https://skfb.ly/pvJ9Q: could not resolve https://skfb.ly/pvJ9Q (landed on https://skfb.ly/pvJ9Q)
-- FAILED https://skfb.ly/pvJ9Z: could not resolve https://skfb.ly/pvJ9Z (landed on https://skfb.ly/pvJ9Z)
-- FAILED https://skfb.ly/6sWAQ: could not resolve https://skfb.ly/6sWAQ (landed on https://skfb.ly/6sWAQ)
-- FAILED https://skfb.ly/6v6Wr: could not resolve https://skfb.ly/6v6Wr (landed on https://skfb.ly/6v6Wr)
-- FAILED https://skfb.ly/699yP: could not resolve https://skfb.ly/699yP (landed on https://skfb.ly/699yP)
-- FAILED https://skfb.ly/6qMS8: could not resolve https://skfb.ly/6qMS8 (landed on https://skfb.ly/6qMS8)
-- FAILED https://skfb.ly/VpyP: could not resolve https://skfb.ly/VpyP (landed on https://skfb.ly/VpyP)
-- FAILED https://skfb.ly/6Rt86: could not resolve https://skfb.ly/6Rt86 (landed on https://skfb.ly/6Rt86)
-- FAILED https://skfb.ly/oysMD: could not resolve https://skfb.ly/oysMD (landed on https://skfb.ly/oysMD)
-- FAILED https://skfb.ly/prQB8: could not resolve https://skfb.ly/prQB8 (landed on https://skfb.ly/prQB8)
-- FAILED https://skfb.ly/ovTsC: could not resolve https://skfb.ly/ovTsC (landed on https://skfb.ly/ovTsC)
-- FAILED https://skfb.ly/pPR8V: could not resolve https://skfb.ly/pPR8V (landed on https://skfb.ly/pPR8V)
-- FAILED https://skfb.ly/ouAJU: could not resolve https://skfb.ly/ouAJU (landed on https://skfb.ly/ouAJU)
+- FAILED https://skfb.ly/LJKp: could not resolve https://skfb.ly/LJKp: 202 https://skfb.ly/LJKp <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/onrHI: could not resolve https://skfb.ly/onrHI: 202 https://skfb.ly/onrHI <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/o7UJR: could not resolve https://skfb.ly/o7UJR: 202 https://skfb.ly/o7UJR <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6DnoC: could not resolve https://skfb.ly/6DnoC: 202 https://skfb.ly/6DnoC <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pQVp6: could not resolve https://skfb.ly/pQVp6: 202 https://skfb.ly/pQVp6 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oynoJ: could not resolve https://skfb.ly/oynoJ: 202 https://skfb.ly/oynoJ <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pNGLw: could not resolve https://skfb.ly/pNGLw: 202 https://skfb.ly/pNGLw <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6REAt: could not resolve https://skfb.ly/6REAt: 202 https://skfb.ly/6REAt <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/KGZP: could not resolve https://skfb.ly/KGZP: 202 https://skfb.ly/KGZP <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6RSDn: could not resolve https://skfb.ly/6RSDn: 202 https://skfb.ly/6RSDn <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/op9Hy: could not resolve https://skfb.ly/op9Hy: 202 https://skfb.ly/op9Hy <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pzBMV: could not resolve https://skfb.ly/pzBMV: 202 https://skfb.ly/pzBMV <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pHVtO: could not resolve https://skfb.ly/pHVtO: 202 https://skfb.ly/pHVtO <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pHUQn: could not resolve https://skfb.ly/pHUQn: 202 https://skfb.ly/pHUQn <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/p8vLn: could not resolve https://skfb.ly/p8vLn: 202 https://skfb.ly/p8vLn <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pvJ9Q: could not resolve https://skfb.ly/pvJ9Q: 202 https://skfb.ly/pvJ9Q <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pvJ9Z: could not resolve https://skfb.ly/pvJ9Z: 202 https://skfb.ly/pvJ9Z <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6sWAQ: could not resolve https://skfb.ly/6sWAQ: 202 https://skfb.ly/6sWAQ <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6v6Wr: could not resolve https://skfb.ly/6v6Wr: 202 https://skfb.ly/6v6Wr <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/699yP: could not resolve https://skfb.ly/699yP: 202 https://skfb.ly/699yP <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/VpyP: could not resolve https://skfb.ly/VpyP: 202 https://skfb.ly/VpyP <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6Rt86: could not resolve https://skfb.ly/6Rt86: 202 https://skfb.ly/6Rt86 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oysMD: could not resolve https://skfb.ly/oysMD: 202 https://skfb.ly/oysMD <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/prQB8: could not resolve https://skfb.ly/prQB8: 202 https://skfb.ly/prQB8 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/ovTsC: could not resolve https://skfb.ly/ovTsC: 202 https://skfb.ly/ovTsC <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pPR8V: could not resolve https://skfb.ly/pPR8V: 202 https://skfb.ly/pPR8V <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/ouAJU: could not resolve https://skfb.ly/ouAJU: 202 https://skfb.ly/ouAJU <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
 - collection https://sketchfab.com/12gsGaming/collections/level-design-6e9e65cea2ad4d9caf067081e4f45ffb: 24 models
-- FAILED https://skfb.ly/pHqZr: could not resolve https://skfb.ly/pHqZr (landed on https://skfb.ly/pHqZr)
-- FAILED https://skfb.ly/pNBS6: could not resolve https://skfb.ly/pNBS6 (landed on https://skfb.ly/pNBS6)
-- FAILED https://skfb.ly/ooDDN: could not resolve https://skfb.ly/ooDDN (landed on https://skfb.ly/ooDDN)
-- FAILED https://skfb.ly/pQsBK: could not resolve https://skfb.ly/pQsBK (landed on https://skfb.ly/pQsBK)
-- FAILED https://skfb.ly/pwRFq: could not resolve https://skfb.ly/pwRFq (landed on https://skfb.ly/pwRFq)
-- FAILED https://skfb.ly/oJJO7: could not resolve https://skfb.ly/oJJO7 (landed on https://skfb.ly/oJJO7)
-- FAILED https://skfb.ly/6DqWG: could not resolve https://skfb.ly/6DqWG (landed on https://skfb.ly/6DqWG)
-- FAILED https://skfb.ly/6QSD9: could not resolve https://skfb.ly/6QSD9 (landed on https://skfb.ly/6QSD9)
-- FAILED https://skfb.ly/6Y7MC: could not resolve https://skfb.ly/6Y7MC (landed on https://skfb.ly/6Y7MC)
-- FAILED https://skfb.ly/oUKFP: could not resolve https://skfb.ly/oUKFP (landed on https://skfb.ly/oUKFP)
-- FAILED https://skfb.ly/pRqTr: could not resolve https://skfb.ly/pRqTr (landed on https://skfb.ly/pRqTr)
-- FAILED https://skfb.ly/JBZv: could not resolve https://skfb.ly/JBZv (landed on https://skfb.ly/JBZv)
-- FAILED https://skfb.ly/oN9vJ: could not resolve https://skfb.ly/oN9vJ (landed on https://skfb.ly/oN9vJ)
-- FAILED https://skfb.ly/o88Cz: could not resolve https://skfb.ly/o88Cz (landed on https://skfb.ly/o88Cz)
-- FAILED https://skfb.ly/o88DE: could not resolve https://skfb.ly/o88DE (landed on https://skfb.ly/o88DE)
-- FAILED https://skfb.ly/o88Dw: could not resolve https://skfb.ly/o88Dw (landed on https://skfb.ly/o88Dw)
-- FAILED https://skfb.ly/o88Cp: could not resolve https://skfb.ly/o88Cp (landed on https://skfb.ly/o88Cp)
-- FAILED https://skfb.ly/oQDGB: could not resolve https://skfb.ly/oQDGB (landed on https://skfb.ly/oQDGB)
-- FAILED https://skfb.ly/6WECR: could not resolve https://skfb.ly/6WECR (landed on https://skfb.ly/6WECR)
-- FAILED https://skfb.ly/6ZBLY: could not resolve https://skfb.ly/6ZBLY (landed on https://skfb.ly/6ZBLY)
-- FAILED https://skfb.ly/6RTsX: could not resolve https://skfb.ly/6RTsX (landed on https://skfb.ly/6RTsX)
-- FAILED https://skfb.ly/oILKx: could not resolve https://skfb.ly/oILKx (landed on https://skfb.ly/oILKx)
+- FAILED https://skfb.ly/pHqZr: could not resolve https://skfb.ly/pHqZr: 202 https://skfb.ly/pHqZr <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pNBS6: could not resolve https://skfb.ly/pNBS6: 202 https://skfb.ly/pNBS6 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pQsBK: could not resolve https://skfb.ly/pQsBK: 202 https://skfb.ly/pQsBK <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pwRFq: could not resolve https://skfb.ly/pwRFq: 202 https://skfb.ly/pwRFq <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oJJO7: could not resolve https://skfb.ly/oJJO7: 202 https://skfb.ly/oJJO7 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6DqWG: could not resolve https://skfb.ly/6DqWG: 202 https://skfb.ly/6DqWG <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6QSD9: could not resolve https://skfb.ly/6QSD9: 202 https://skfb.ly/6QSD9 <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6Y7MC: could not resolve https://skfb.ly/6Y7MC: 202 https://skfb.ly/6Y7MC <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oUKFP: could not resolve https://skfb.ly/oUKFP: 202 https://skfb.ly/oUKFP <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/pRqTr: could not resolve https://skfb.ly/pRqTr: 202 https://skfb.ly/pRqTr <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/JBZv: could not resolve https://skfb.ly/JBZv: 202 https://skfb.ly/JBZv <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oN9vJ: could not resolve https://skfb.ly/oN9vJ: 202 https://skfb.ly/oN9vJ <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/o88DE: could not resolve https://skfb.ly/o88DE: 202 https://skfb.ly/o88DE <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/o88Dw: could not resolve https://skfb.ly/o88Dw: 202 https://skfb.ly/o88Dw <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/o88Cp: could not resolve https://skfb.ly/o88Cp: 202 https://skfb.ly/o88Cp <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oQDGB: could not resolve https://skfb.ly/oQDGB: 202 https://skfb.ly/oQDGB <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6WECR: could not resolve https://skfb.ly/6WECR: 202 https://skfb.ly/6WECR <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6ZBLY: could not resolve https://skfb.ly/6ZBLY: 202 https://skfb.ly/6ZBLY <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/6RTsX: could not resolve https://skfb.ly/6RTsX: 202 https://skfb.ly/6RTsX <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
+- FAILED https://skfb.ly/oILKx: could not resolve https://skfb.ly/oILKx: 202 https://skfb.ly/oILKx <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width
 - FAILED model 8d547b054e8d4c17b22477a3c89169c9: 404 https://api.sketchfab.com/v3/models/8d547b054e8d4c17b22477a3c89169c9
