@@ -877,6 +877,28 @@ loadAny(['/_blob/6ace951d0d013335df975a0bbf47dd67', 'cm_interior.glb'], 'Capsule
   if (startAt) goTo(startAt, true);
 }).catch((e) => { status.textContent = 'Could not load the capsule interior: ' + e.message; });
 
+// The real outer hull of Columbia (Smithsonian "apollo_exterior" scan, CC0, in centimetres).
+// It replaces the modelled cone; a slightly smaller modelled dish fills the unscanned centre of the aft heat shield.
+const EXT_TURN = +(new URLSearchParams(location.search).get('extturn') ?? Math.PI / 2); // turns the scan's hatch to +X
+loadAny(['/_blob/2e2cb42b47f62a06337f781f89e216d5', 'cm_exterior.glb'], 'Capsule hull').then((g) => {
+  const ex = g.scene;
+  ex.scale.setScalar(0.01);
+  ex.traverse((o) => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.castShadow = true; o.receiveShadow = true; useLunarEnv(o.material, 0.9); o.layers.enable(2); } });
+  ex.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(ex), c = b.getCenter(new THREE.Vector3());
+  ex.position.set(-c.x, -0.01 - b.min.y, -c.z); // the scan includes most of the aft heat shield: its lowest point sits at the dish bottom
+  const turn = new THREE.Group(); turn.rotation.y = EXT_TURN; turn.add(ex);
+  for (const ch of cmShellObj.grp.children) ch.visible = false;
+  const dishPts = [[0, 0], [0.5, 0.025], [1.0, 0.1], [1.45, 0.22], [1.78, 0.34], [1.9, 0.4], [1.955, 0.47], [1.95, 0.5]].map((p) => new THREE.Vector2(p[0], p[1]));
+  const dish = new THREE.Mesh(new THREE.LatheGeometry(dishPts, 96), new THREE.MeshStandardMaterial({ color: 0x3a2e24, metalness: 0.4, roughness: 0.75 }));
+  dish.castShadow = dish.receiveShadow = true; dish.layers.enable(2); useLunarEnv(dish.material, 0.8);
+  dish.scale.setScalar(0.97); dish.position.y = 0.012;
+  cmShellObj.grp.add(turn, dish);
+  world.exterior = turn;
+  if (world.hatch) world.hatch.translateZ(-0.09);
+  renderStatic();
+}).catch((e) => { console.warn('hull scan', e); });
+
 // The real crew hatch (Smithsonian scan, CC0): replaces the painted stand-in panel on the hull.
 // It sits in the cone wall with its outer face flush with the heat shield, so from inside it
 // closes the opening in the interior scan as well.
@@ -897,6 +919,7 @@ loadAny(['/_blob/6c19e61101d414feb4056fa515f25465', 'hatch.glb'], 'Crew hatch').
   cmGroup.add(holder);
   cmShellObj.hatch.visible = false;
   world.hatch = holder;
+  if (world.exterior) holder.translateZ(-0.09); // the scanned hull has its own hatch skin: tuck ours behind it
   renderStatic();
 }).catch((e) => { console.warn('hatch', e); });
 cmShellObj.grp.traverse((o) => o.layers.enable(2));
