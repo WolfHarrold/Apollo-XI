@@ -30,7 +30,7 @@ async function resolve(url) {
   // from the final URL or, failing that, from the page.
   const code = url.split('/').pop();
   let last = '';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     for (const u of [`https://sketchfab.com/s/${code}`, url]) {
       try {
         const r = await fetch(u, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', Accept: 'text/html' } });
@@ -42,7 +42,7 @@ async function resolve(url) {
         last = `${r.status} ${r.url} ${html.slice(0, 120).replace(/\s+/g, ' ')}`;
       } catch (e) { last = e.message; }
     }
-    await sleep(3000 * (i + 1));
+    await sleep(15000 * (i + 1));
   }
   throw new Error('could not resolve ' + url + ': ' + last);
 }
@@ -68,7 +68,7 @@ for (const link of links) {
       notes.push(`profile ${user}: ${res.results?.length || 0} downloadable models`);
     } else notes.push('unrecognised link ' + link + ' -> ' + url);
   } catch (e) { notes.push(`FAILED ${link}: ${e.message}`); }
-  await sleep(400);
+  await sleep(/skfb\.ly/.test(link) ? 8000 : 400); // short-link host challenges fast clients
 }
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
