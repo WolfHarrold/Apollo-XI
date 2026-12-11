@@ -1,56 +1,48 @@
 {
- "fetched": "2026-12-11T01:02:48.238Z",
- "token": false,
+ "fetched": "2026-12-11T02:48:59.811Z",
+ "token": true,
  "notes": [
   "profile stargazer9: 0 downloadable models",
   "FAILED https://skfb.ly/LJKp: could not resolve https://skfb.ly/LJKp: 202 https://skfb.ly/LJKp <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/onrHI: could not resolve https://skfb.ly/onrHI: 202 https://skfb.ly/onrHI <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/o7UJR: could not resolve https://skfb.ly/o7UJR: 202 https://skfb.ly/o7UJR <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/6DnoC: could not resolve https://skfb.ly/6DnoC: 202 https://skfb.ly/6DnoC <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pQVp6: could not resolve https://skfb.ly/pQVp6: 202 https://skfb.ly/pQVp6 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/oynoJ: could not resolve https://skfb.ly/oynoJ: 202 https://skfb.ly/oynoJ <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pNGLw: could not resolve https://skfb.ly/pNGLw: 202 https://skfb.ly/pNGLw <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/6REAt: could not resolve https://skfb.ly/6REAt: 202 https://skfb.ly/6REAt <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/KGZP: could not resolve https://skfb.ly/KGZP: 202 https://skfb.ly/KGZP <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6RSDn: could not resolve https://skfb.ly/6RSDn: 202 https://skfb.ly/6RSDn <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
+  "FAILED https://skfb.ly/6RIC9: could not resolve https://skfb.ly/6RIC9: 202 https://skfb.ly/6RIC9 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/op9Hy: could not resolve https://skfb.ly/op9Hy: 202 https://skfb.ly/op9Hy <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pzBMV: could not resolve https://skfb.ly/pzBMV: 202 https://skfb.ly/pzBMV <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pHVtO: could not resolve https://skfb.ly/pHVtO: 202 https://skfb.ly/pHVtO <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/pHUQn: could not resolve https://skfb.ly/pHUQn: 202 https://skfb.ly/pHUQn <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/p8vLn: could not resolve https://skfb.ly/p8vLn: 202 https://skfb.ly/p8vLn <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pvJ9Q: could not resolve https://skfb.ly/pvJ9Q: 202 https://skfb.ly/pvJ9Q <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pvJ9Z: could not resolve https://skfb.ly/pvJ9Z: 202 https://skfb.ly/pvJ9Z <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/6sWAQ: could not resolve https://skfb.ly/6sWAQ: 202 https://skfb.ly/6sWAQ <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6v6Wr: could not resolve https://skfb.ly/6v6Wr: 202 https://skfb.ly/6v6Wr <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/699yP: could not resolve https://skfb.ly/699yP: 202 https://skfb.ly/699yP <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/VpyP: could not resolve https://skfb.ly/VpyP: 202 https://skfb.ly/VpyP <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
+  "FAILED https://skfb.ly/6qMS8: could not resolve https://skfb.ly/6qMS8: 202 https://skfb.ly/6qMS8 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6Rt86: could not resolve https://skfb.ly/6Rt86: 202 https://skfb.ly/6Rt86 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/oysMD: could not resolve https://skfb.ly/oysMD: 202 https://skfb.ly/oysMD <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/prQB8: could not resolve https://skfb.ly/prQB8: 202 https://skfb.ly/prQB8 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/ovTsC: could not resolve https://skfb.ly/ovTsC: 202 https://skfb.ly/ovTsC <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pPR8V: could not resolve https://skfb.ly/pPR8V: 202 https://skfb.ly/pPR8V <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/ouAJU: could not resolve https://skfb.ly/ouAJU: 202 https://skfb.ly/ouAJU <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "collection https://sketchfab.com/12gsGaming/collections/level-design-6e9e65cea2ad4d9caf067081e4f45ffb: 24 models",
   "FAILED https://skfb.ly/pHqZr: could not resolve https://skfb.ly/pHqZr: 202 https://skfb.ly/pHqZr <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/pNBS6: could not resolve https://skfb.ly/pNBS6: 202 https://skfb.ly/pNBS6 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
+  "FAILED https://skfb.ly/ooDDN: could not resolve https://skfb.ly/ooDDN: 202 https://skfb.ly/ooDDN <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pQsBK: could not resolve https://skfb.ly/pQsBK: 202 https://skfb.ly/pQsBK <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pwRFq: could not resolve https://skfb.ly/pwRFq: 202 https://skfb.ly/pwRFq <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/oJJO7: could not resolve https://skfb.ly/oJJO7: 202 https://skfb.ly/oJJO7 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6DqWG: could not resolve https://skfb.ly/6DqWG: 202 https://skfb.ly/6DqWG <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6QSD9: could not resolve https://skfb.ly/6QSD9: 202 https://skfb.ly/6QSD9 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6Y7MC: could not resolve https://skfb.ly/6Y7MC: 202 https://skfb.ly/6Y7MC <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/oUKFP: could not resolve https://skfb.ly/oUKFP: 202 https://skfb.ly/oUKFP <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/pRqTr: could not resolve https://skfb.ly/pRqTr: 202 https://skfb.ly/pRqTr <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/JBZv: could not resolve https://skfb.ly/JBZv: 202 https://skfb.ly/JBZv <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/oN9vJ: could not resolve https://skfb.ly/oN9vJ: 202 https://skfb.ly/oN9vJ <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/o88DE: could not resolve https://skfb.ly/o88DE: 202 https://skfb.ly/o88DE <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/o88Dw: could not resolve https://skfb.ly/o88Dw: 202 https://skfb.ly/o88Dw <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/o88Cp: could not resolve https://skfb.ly/o88Cp: 202 https://skfb.ly/o88Cp <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/oQDGB: could not resolve https://skfb.ly/oQDGB: 202 https://skfb.ly/oQDGB <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6WECR: could not resolve https://skfb.ly/6WECR: 202 https://skfb.ly/6WECR <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6ZBLY: could not resolve https://skfb.ly/6ZBLY: 202 https://skfb.ly/6ZBLY <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED https://skfb.ly/6RTsX: could not resolve https://skfb.ly/6RTsX: 202 https://skfb.ly/6RTsX <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
-  "FAILED https://skfb.ly/oILKx: could not resolve https://skfb.ly/oILKx: 202 https://skfb.ly/oILKx <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width",
   "FAILED model 8d547b054e8d4c17b22477a3c89169c9: 404 https://api.sketchfab.com/v3/models/8d547b054e8d4c17b22477a3c89169c9"
  ],
  "models": [
@@ -117,7 +109,8 @@
     "Science & Technology"
    ],
    "description": "The Tesla Optimus Gen 3 is a general-purpose, bipedal humanoid robot being developed by Tesla to perform dangerous, repetitive, or boring real-world tasks.!",
-   "file": null
+   "file": "tesla-optimus-gen-3-0c8f83.glb",
+   "bytes": 85603244
   },
   {
    "uid": "12c91924d743465aac22f29ad8ba2e45",
@@ -146,7 +139,8 @@
     "Science & Technology"
    ],
    "description": "This is the first stage of the next-generation Starship V3, also known as Superheavy V3. It has 33 very detailed Raptor 3 engines, in a 3, 10, 20 geometry. It also has 3 working custom gridfins.\n\n**The model has 4 materials:**\n\n* Superheavy's main texture\n* Inner 3 Raptor engines\n* Middle 10 Raptor ",
-   "file": null
+   "file": null,
+   "skipped": "too big (304 MB)"
   },
   {
    "uid": "8d5da3904e434fc3830edf558cb9014d",
@@ -181,7 +175,8 @@
     "Science & Technology"
    ],
    "description": "The Tesla Roadster 2.0 is an extreme-performance, all-electric supercar that incorporates rocket propulsion technology to achieve unprecedented performance, including the literal ability to go airborne. Revealed at a SpaceX test facility in October 2026, the vehicle has been completely redesigned fr",
-   "file": null
+   "file": "tesla-roadster-2-0-8d5da3.glb",
+   "bytes": 36046920
   },
   {
    "uid": "5ff0a7c079d84792ba90da2d271d224f",
@@ -265,7 +260,8 @@
     "Science & Technology"
    ],
    "description": "Superdupercomputerputer.",
-   "file": null
+   "file": "sci-fi-supercomputer-9464e8.glb",
+   "bytes": 4757808
   },
   {
    "uid": "c775a977606a4e4e990afe783c6bc845",
@@ -296,7 +292,8 @@
     "Science & Technology"
    ],
    "description": "Astronaut by Jungle Jim.\n\n**Support me by buying something from my store: https://backgroundpeople.gumroad.com**",
-   "file": null
+   "file": "astronaut-by-jungle-jim-c775a9.glb",
+   "bytes": 1804556
   },
   {
    "uid": "d602eca7daf14800b9be92b41df53124",
@@ -409,7 +406,8 @@
     "Places & Travel"
    ],
    "description": "ISS Photogrammetry Interior | Ultra Detailed Space Station Reconstruction",
-   "file": null
+   "file": "iss-photogrammetry-interior-6a0ff2.glb",
+   "bytes": 130588928
   },
   {
    "uid": "26cc0b7878bb4d919b68e2be399db466",
@@ -451,37 +449,114 @@
     "Places & Travel"
    ],
    "description": "This is a highly-detailed 3D model of the moon, created using Blender 3D software. The model features a realistic surface texture that accurately depicts the craters, valleys, and mountains that can be observed on the lunar surface. The model is based on data gathered from various space missions and",
-   "file": null
+   "file": "moon-26cc0b.glb",
+   "bytes": 15372644
   },
   {
-   "uid": "394f7cf52d124bbd9db69f24d1ff2f08",
-   "slug": "falcon-9-spacex-394f7c",
-   "name": "Falcon 9 - SpaceX",
-   "author": "Stanley Creative",
-   "authorUrl": "https://sketchfab.com/Stanley_Creative",
-   "url": "https://sketchfab.com/3d-models/falcon-9-spacex-394f7cf52d124bbd9db69f24d1ff2f08",
-   "source": "https://skfb.ly/6RIC9",
-   "license": "CC Attribution",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "downloadable": true,
-   "faces": 157892,
-   "vertices": 83746,
+   "uid": "51d800c9ae2340aa88a40627a4c7f9ef",
+   "slug": "space-shuttle-51d800",
+   "name": "Space Shuttle",
+   "author": "Grotex",
+   "authorUrl": "https://sketchfab.com/msanjurj",
+   "url": "https://sketchfab.com/3d-models/space-shuttle-51d800c9ae2340aa88a40627a4c7f9ef",
+   "source": "https://skfb.ly/6DnoC",
+   "license": "Standard",
+   "licenseUrl": "https://sketchfab.com/licenses",
+   "downloadable": false,
+   "faces": 51179,
+   "vertices": 27177,
    "tags": [
+    "moon",
+    "lunar",
+    "shuttle",
+    "discovery",
     "nasa",
-    "falcon",
-    "virtualreality",
+    "spacecraft",
+    "saturn",
+    "booster",
+    "orbit",
+    "atlantis",
+    "pad",
+    "challenger",
+    "apollo",
+    "stars",
+    "iss",
+    "launch",
+    "complex",
+    "spacestation",
+    "Galaxy",
+    "station",
     "rocket",
-    "Blender-3D",
+    "Technologies",
+    "united",
+    "States",
+    "spaceshuttle",
+    "ksc",
+    "columbia",
     "spacex",
-    "falcon9",
-    "blender-eevee",
-    "falcon-9"
+    "endeavour",
+    "space-shuttle",
+    "chaser",
+    "vehicle",
+    "air",
+    "usa",
+    "test",
+    "ship",
+    "space",
+    "spaceship",
+    "otv",
+    "spacexracademy",
+    "tenacity",
+    "capabilities"
    ],
    "categories": [
     "Cars & Vehicles",
     "Science & Technology"
    ],
-   "description": "This is my model of SpaceX's Falcon 9 rocket, made for [Rocket Explorer](https://www.patreon.com/stanleycreative), my PC and virtual reality rocket viewer experience.\n\nFalcon 9 is a two-stage-to-orbit medium lift launch vehicle designed and manufactured by SpaceX in the United States. It is powered ",
+   "description": "3d model of Space Shuttle",
+   "file": null
+  },
+  {
+   "uid": "a5409ad2baa74279ba07e4f5e034aac8",
+   "slug": "apollo-command-and-service-module-a5409a",
+   "name": "Apollo command and service module",
+   "author": "Grotex",
+   "authorUrl": "https://sketchfab.com/msanjurj",
+   "url": "https://sketchfab.com/3d-models/apollo-command-and-service-module-a5409ad2baa74279ba07e4f5e034aac8",
+   "source": "https://skfb.ly/6REAt",
+   "license": "Standard",
+   "licenseUrl": "https://sketchfab.com/licenses",
+   "downloadable": false,
+   "faces": 60363,
+   "vertices": 32648,
+   "tags": [
+    "moon",
+    "lunar",
+    "nasa",
+    "spacecraft",
+    "module",
+    "earth",
+    "russian",
+    "command",
+    "apollo",
+    "service",
+    "astronaut",
+    "anniversary",
+    "spacship",
+    "cosmonaut",
+    "cosmos",
+    "csm",
+    "moonlanding",
+    "war",
+    "space",
+    "50th-anniversary-moon-landing",
+    "apollo50"
+   ],
+   "categories": [
+    "Cars & Vehicles",
+    "Science & Technology"
+   ],
+   "description": "4k textures available\n---------------------------------------------------\nThe Apollo command and service module (CSM) was one of two principal components of the United States Apollo spacecraft, used for the Apollo program, which landed astronauts on the Moon between 1969 and 1972. The CSM functioned",
    "file": null
   },
   {
@@ -513,36 +588,103 @@
     "Cars & Vehicles"
    ],
    "description": "The file includes :\n\n-FBX Version \n-texture (PBR) set is in 8k resolution.\n\nThey contain:\n\nBase color map (81928192)\nMetallic map (81928192)\nRoughness map (81928192)\nNormal map (81928192)\nAmbient Occlusion Map (8192*8192)\n\n\nfollow me on  [Artsation](http://www.artstation.com/mohamedhussien1)",
+   "file": "1967-shelby-ford-mustang-76dce4.glb",
+   "bytes": 10890856
+  },
+  {
+   "uid": "aa3a5fb50ed1409594fc0d7cec20a0e5",
+   "slug": "holden-vt-commodore-1997-2000-aa3a5f",
+   "name": "Holden VT Commodore 1997-2000",
+   "author": "Merc_TV",
+   "authorUrl": "https://sketchfab.com/szymonpasterczyk",
+   "url": "https://sketchfab.com/3d-models/holden-vt-commodore-1997-2000-aa3a5fb50ed1409594fc0d7cec20a0e5",
+   "source": "https://skfb.ly/pHUQn",
+   "license": "CC Attribution",
+   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+   "downloadable": true,
+   "faces": 44062,
+   "vertices": 26040,
+   "tags": [],
+   "categories": [
+    "Cars & Vehicles"
+   ],
+   "description": "Nutout drag.\nImported from Beamng.Drive.",
+   "file": "holden-vt-commodore-1997-2000-aa3a5f.glb",
+   "bytes": 2741140
+  },
+  {
+   "uid": "5280ad0825be4d339f9bff9ec2c7c555",
+   "slug": "moon-base-tower-5280ad",
+   "name": "Moon base tower",
+   "author": "gamewarming",
+   "authorUrl": "https://sketchfab.com/gamewarming",
+   "url": "https://sketchfab.com/3d-models/moon-base-tower-5280ad0825be4d339f9bff9ec2c7c555",
+   "source": "https://skfb.ly/6sWAQ",
+   "license": "not downloadable",
+   "downloadable": false,
+   "faces": 59482,
+   "vertices": 29980,
+   "tags": [
+    "tower",
+    "base",
+    "substancemoon",
+    "substancepainter",
+    "space"
+   ],
+   "categories": [],
+   "description": "work in progress",
    "file": null
   },
   {
-   "uid": "f5e1a947bc3442ca921f32fe10dd6bac",
-   "slug": "for-the-horde-f5e1a9",
-   "name": "For the Horde!",
-   "author": "gamewarming",
-   "authorUrl": "https://sketchfab.com/gamewarming",
-   "url": "https://sketchfab.com/3d-models/for-the-horde-f5e1a947bc3442ca921f32fe10dd6bac",
-   "source": "https://skfb.ly/6qMS8",
+   "uid": "99fa9d0135fc4f20b4bdfcbc5704ec25",
+   "slug": "interstellar-tesseract-scene-final-99fa9d",
+   "name": "Interstellar - Tesseract scene (final)",
+   "author": "fisher007",
+   "authorUrl": "https://sketchfab.com/fisher007",
+   "url": "https://sketchfab.com/3d-models/interstellar-tesseract-scene-final-99fa9d0135fc4f20b4bdfcbc5704ec25",
+   "source": "https://skfb.ly/VpyP",
    "license": "not downloadable",
    "downloadable": false,
-   "faces": 161675,
-   "vertices": 81546,
+   "faces": 281317,
+   "vertices": 174641,
    "tags": [
-    "warcraft",
-    "blood",
-    "WorldofWarcraft",
-    "weapon",
-    "low-poly",
-    "3dsmax",
-    "substance-painter",
-    "zbrush",
-    "fantasy",
-    "shield"
+    "vr",
+    "fpv",
+    "interstellar",
+    "movie",
+    "first-person",
+    "moviecontest-static-final-interstellar",
+    "scifi",
+    "sci-fi"
    ],
    "categories": [
-    "Art & Abstract"
+    "Places & Travel"
    ],
-   "description": "Personal work \"For the Horde!\" - World of Warcraft fun art. \nInspiration taken from Blizzard Horde Shield concept (http://stuffpoint.com/world-of-warcraft-the-horde/image/32305-world-of-warcraft-the-horde-horde-shield.jpg ) \nHigh poly and sculpt - ZBrush",
+   "description": "Interstellar tesseract scene created for the movie contest. This is the final version. Unfortunately I couldn't finish it in time to submit this one.\n\nIt is strongly advised to explore the scene with the original background music: https://www.youtube.com/watch?v=XmBaILGdMQk&list=PLco_u-O9FeQ_cV5gc3V",
+   "file": null
+  },
+  {
+   "uid": "38ece0fc28934c47ac6ca4a428765240",
+   "slug": "doctor-capaldi-38ece0",
+   "name": "Doctor Capaldi",
+   "author": "charles.woods",
+   "authorUrl": "https://sketchfab.com/charles.woods",
+   "url": "https://sketchfab.com/3d-models/doctor-capaldi-38ece0fc28934c47ac6ca4a428765240",
+   "source": "https://skfb.ly/ovTsC",
+   "license": "not downloadable",
+   "downloadable": false,
+   "faces": 200008,
+   "vertices": 100000,
+   "tags": [
+    "portrait",
+    "famous-people",
+    "bust"
+   ],
+   "categories": [
+    "Characters & Creatures",
+    "People"
+   ],
+   "description": "Wow, old one here from back in the day...a portrait of Peter Capaldi for a 32mm miniature figure. Resin special by Gale Force 9.",
    "file": null
   },
   {
@@ -571,7 +713,8 @@
     "Weapons & Military"
    ],
    "description": "YOUR WELCOME EVERYONE btw no need for credit but it is cool of you if you do!\n\n\n\n\n\n\n\n\n\n\n\n(i had to pay for this shit... it was £6.45 or sm idk)",
-   "file": null
+   "file": "astral-sword-colors-4f6396.glb",
+   "bytes": 9280972
   },
   {
    "uid": "97e6da809c1947358671a2b72702e0a5",
@@ -593,7 +736,8 @@
    ],
    "categories": [],
    "description": "by Transformers",
-   "file": null
+   "file": "optimus-prime-weapons-97e6da.glb",
+   "bytes": 7125644
   },
   {
    "uid": "37ba2b2c1b074d279363b897a30ebc4a",
@@ -621,7 +765,8 @@
     "Science & Technology"
    ],
    "description": "The resson it took so long was because *It was difficult to put the pieces together* and *Many things went wrong*.",
-   "file": null
+   "file": "fnaf-sotm-warehouse-deep-storage-37ba2b.glb",
+   "bytes": 57624812
   },
   {
    "uid": "2d5727126bc441ce88dba3a891857876",
@@ -657,7 +802,8 @@
     "Science & Technology"
    ],
    "description": "Various futuristic/cyberpunk/sci-fi background buildings.\n**Part 2** can be found here: https://sketchfab.com/3d-models/futuristic-background-buildings-kit-volume-2-4379bf47406d49b1a87ba8ce441a34c0",
-   "file": null
+   "file": "futuristic-background-buildings-kit-2d5727.glb",
+   "bytes": 29345816
   },
   {
    "uid": "d1a488b627e846ec8378ee426a670441",
@@ -691,7 +837,8 @@
     "Weapons & Military"
    ],
    "description": "**https://www.artstation.com/artwork/rlBmEG**\n\nHi everyone!\n\nVZOR-4 sight, KVD2 button, charger and usb cable models\n\nTextures:\n\n* 2k - VZOR;\n\n* 1k - KVD2, CHARGER, CABLE;\n\n* 512 - LENSES\n\n22k tris (VZOR)\n\nHQ textures and project files here: **https://t.me/gun_dev/**",
-   "file": null
+   "file": "zenitco-vzor-4-red-dot-sight-d1a488.glb",
+   "bytes": 26546380
   },
   {
    "uid": "bae9c6f783ac4017a979cb9e3259a12f",
@@ -717,7 +864,8 @@
     "Cultural Heritage & History"
    ],
    "description": "The railway signal box \"Bt\", located in Bytom is one of the few preserved overhead signal boxes in Poland. It was built in the 1930s and gained its current form after a rebuilding that likely took place in the 1970s. Due to the modernization of the Bytom station, it was taken out of service in 2022.",
-   "file": null
+   "file": "railway-signal-box-bytom-poland-bae9c6.glb",
+   "bytes": 10054288
   },
   {
    "uid": "6c22d0f323bd47618f4b19f059285aa4",
@@ -741,7 +889,8 @@
     "Electronics & Gadgets"
    ],
    "description": "From half life 2\n\nUsed for UTTVM sword holder",
-   "file": null
+   "file": "combine-teleport-platform-6c22d0.glb",
+   "bytes": 465864
   },
   {
    "uid": "41deee50a92c42709c8b26c1f9a925be",
@@ -776,7 +925,8 @@
     "Electronics & Gadgets"
    ],
    "description": "# 200 FOLLOWERS SPECIAL!!!\n\nWatchman of Doom 2.0 from Skibidi Toilet 79\n\n(Infected Titan TV Man) - I might be the first one to make this after the Episode\n\nCredits to : @Professor_E12 @kristian123 @ImJohnDoe and @Biomechanics for some Parts\n\n# Skibidi Toilet by DaFuq!?Boom!\n\nEdit: This model was use",
-   "file": null
+   "file": "watchman-of-doom-2-0-special-41deee.glb",
+   "bytes": 20529532
   },
   {
    "uid": "84b496f5860340eca3cc1d63985aa524",
@@ -806,7 +956,8 @@
     "Weapons & Military"
    ],
    "description": "Worn pirate hat, tried to keep it similar to Jack Sparrow's hat.",
-   "file": null
+   "file": "pirate-hat-84b496.glb",
+   "bytes": 3263984
   },
   {
    "uid": "d64d11ec027745eb8cd4bdccbe8a9b0d",
@@ -838,7 +989,8 @@
     "Science & Technology"
    ],
    "description": "Meshed with SdfMesher form a Julia Quaternion Based Sdf",
-   "file": null
+   "file": null,
+   "skipped": "too big (183 MB)"
   },
   {
    "uid": "9f0343aff4814b758dc6e905aba5b5e0",
@@ -880,7 +1032,8 @@
     "Places & Travel"
    ],
    "description": "Heres a pack of 19 Asian themed background city buildings. The buildings are a mix of residential apartments, office buildings and skyscrapers. It only uses two 2k textures and there is another variant of emmisive maps if you don't want the light baking. \n\nFormats:\n\n- OBJ\n- FBX\n- BLEND\n\nEnjoy and ha",
-   "file": null
+   "file": "asian-themed-low-poly-night-city-buildings-9f0343.glb",
+   "bytes": 8584728
   },
   {
    "uid": "b15e6344acd844eabc823e1cc8332574",
@@ -910,7 +1063,8 @@
     "Architecture"
    ],
    "description": "A set of low-poly buildings of varying quality, originally created for a personal project. Unlike real prototypes, the buildings are a bit wider. The materials are repeated here and there, but you can live with that. This variety should be enough to create a believable background of the urban enviro",
-   "file": null
+   "file": "brownstone-building-set-low-poly-model-b15e63.glb",
+   "bytes": 14879392
   },
   {
    "uid": "9bacf283f8e542d3b9dd78b4a24a463c",
@@ -941,7 +1095,8 @@
     "Weapons & Military"
    ],
    "description": "Bionicle 3D Fan Art model of the Mata Nui Mask of Life.\nModel with cel shading (Duplicated mesh with reverse normals)",
-   "file": null
+   "file": "bionicle-mask-of-life-9bacf2.glb",
+   "bytes": 5424212
   },
   {
    "uid": "752266c19c3846108a4019fc3c85bb6f",
@@ -980,7 +1135,8 @@
     "Nature & Plants"
    ],
    "description": "All the masks of the Toa mata with 2k textures.",
-   "file": null
+   "file": "all-toa-mata-masks-752266.glb",
+   "bytes": 4801524
   },
   {
    "uid": "718ddc5650b14a01a459cae8b7bc520a",
@@ -1010,7 +1166,8 @@
     "Science & Technology"
    ],
    "description": "made this based on a practice 2d sketch, really love working in vr in GravitySketch",
-   "file": null
+   "file": "libby4000x-718ddc.glb",
+   "bytes": 10610976
   },
   {
    "uid": "c997dea23fdc401e85d54929ded3e744",
@@ -1034,7 +1191,8 @@
     "Architecture"
    ],
    "description": "project 1-438-6\ngame ready\n4k and 2k textures",
-   "file": null
+   "file": "soviet-house-panel-house-1-438-6-c997de.glb",
+   "bytes": 29565624
   },
   {
    "uid": "1ba1d6aa24f6442e81b57bb6cd015299",
@@ -1060,7 +1218,8 @@
     "Cultural Heritage & History"
    ],
    "description": "Юрты башкир",
-   "file": null
+   "file": "-1ba1d6.glb",
+   "bytes": 4655816
   },
   {
    "uid": "25ac972386ae46b89aeb3a447312c546",
@@ -1095,7 +1254,8 @@
     "Electronics & Gadgets"
    ],
    "description": "Hello! This is my final project for Game Asset Pipeline, I concepted, modeled and textured this thining about the best pipeline.\n\nStory:\nThis mushroom grower was hand made by a group of people in an apocalyptic society to distribute the vaccine against \"the virus\". \nThe mushrooms make the user immun",
-   "file": null
+   "file": "mushroom-grower-machene-25ac97.glb",
+   "bytes": 16973924
   },
   {
    "uid": "cb5b519024c7472895ef10a8663fb533",
@@ -1130,7 +1290,8 @@
     "Cars & Vehicles"
    ],
    "description": "Low poly model of classic american hot rod inspired by 33’s. This is an second updated version of my old model. The model has Unwrapped UVs, a simple interior and engine, but the doors do not open.\n\nI unconditionally give you permission to use this model at your discretion, modify it or implement it",
-   "file": null
+   "file": "coupe-33-hot-rod-3-low-poly-model-cb5b51.glb",
+   "bytes": 7657776
   },
   {
    "uid": "7240ea65c84d403fac5b23b58e188866",
@@ -1157,7 +1318,8 @@
     "Weapons & Military"
    ],
    "description": "Modeled in Blender 3.6.20 and textured in Substance Painter 10.1.0.\nLow poly and game ready.\nI try my best to replicate 1:1 like the real one, but yeah still not the best yet.\n\nOne ship with just 1 material, and the other one has 2 materials on it.\n\nAny critics are welcomed!",
-   "file": null
+   "file": "carrier-ships-7240ea.glb",
+   "bytes": 6218376
   },
   {
    "uid": "40baf8d95acb4288a2d036046dd53368",
@@ -1181,7 +1343,8 @@
     "Weapons & Military"
    ],
    "description": "Space docking unit one, is an idea for ships to dock with get supplies and move on.",
-   "file": null
+   "file": "space-docking-unit-one-40baf8.glb",
+   "bytes": 20739812
   },
   {
    "uid": "4a5b7fc7ae6c4c10b5c682f4de3bdea8",
@@ -1206,7 +1369,8 @@
     "Weapons & Military"
    ],
    "description": "This is small base, for ships to drop by and rest and pic up a burger when they feel like it. made in 3ds format, I did render it and it looks awsome in the clouds, but i settled for being on the moon.",
-   "file": null
+   "file": "moon-base-1-4a5b7f.glb",
+   "bytes": 68646900
   },
   {
    "uid": "3b3ff9ec26244b80a9af96e0c6d45b0c",
@@ -1232,43 +1396,168 @@
     "Science & Technology"
    ],
    "description": "This is not clean version with no teaxtures but with all the parts. Here is extra part's that i didn't use and I don't really needed s here is for free. I have a full ship here too called \"Spaceship Yegor\"",
+   "file": "space-ships-parts-3b3ff9.glb",
+   "bytes": 12851572
+  },
+  {
+   "uid": "6a14e85548de4e43af9f58bb3cd78627",
+   "slug": "hoonicorn-ken-block-6a14e8",
+   "name": "Hoonicorn Ken Block",
+   "author": "VTX",
+   "authorUrl": "https://sketchfab.com/VTX_car",
+   "url": "https://sketchfab.com/3d-models/hoonicorn-ken-block-6a14e85548de4e43af9f58bb3cd78627",
+   "source": "https://skfb.ly/pNBS6",
+   "license": "CC Attribution-NonCommercial-ShareAlike",
+   "licenseUrl": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "downloadable": true,
+   "faces": 313587,
+   "vertices": 177082,
+   "tags": [
+    "mustang",
+    "ford",
+    "photorealistic",
+    "twin",
+    "automotive",
+    "turbo",
+    "v8",
+    "motorsport",
+    "realistic",
+    "musclecar",
+    "aerodynamics",
+    "tribute",
+    "racecar",
+    "carbonfiber",
+    "fordmustang",
+    "hoonicorn",
+    "automotivedesign",
+    "gymkhana",
+    "hoonigan",
+    "widebody",
+    "awd",
+    "drifting",
+    "racingcar",
+    "americanmuscle",
+    "kenblock",
+    "transportationdesign",
+    "monstercar",
+    "performancecar",
+    "customcar",
+    "detailedmodel",
+    "vehicle",
+    "car",
+    "3dmodel",
+    "highpoly",
+    "legendarycar",
+    "driftcar",
+    "trackcar",
+    "modifiedcar",
+    "tunedcar",
+    "iconiccar",
+    "ultradetailed",
+    "tokenblock"
+   ],
+   "categories": [
+    "Cars & Vehicles"
+   ],
+   "description": "Hoonicorn | A Tribute to Ken Block | Ultra Detailed Drift Machine\n\nCredits from chaser fan : https://sketchfab.com/3d-models/hoonicorn-a-tribute-to-ken-block-updated-e645466636304e5c86e91103608aed38",
+   "file": "hoonicorn-ken-block-6a14e8.glb",
+   "bytes": 14074604
+  },
+  {
+   "uid": "ad35fbb45f3e47ddb9478a91295bb3a6",
+   "slug": "node-three-tranquility-iss-ad35fb",
+   "name": "Node Three Tranquility - ISS",
+   "author": "Joe-Wall",
+   "authorUrl": "https://sketchfab.com/joewall",
+   "url": "https://sketchfab.com/3d-models/node-three-tranquility-iss-ad35fbb45f3e47ddb9478a91295bb3a6",
+   "source": "https://skfb.ly/oJJO7",
+   "license": "Standard",
+   "licenseUrl": "https://sketchfab.com/licenses",
+   "downloadable": false,
+   "faces": 3134412,
+   "vertices": 1659738,
+   "tags": [
+    "nasa",
+    "three",
+    "leonardo",
+    "spacecraft",
+    "module",
+    "iss",
+    "outer",
+    "metal",
+    "station",
+    "3",
+    "fabric",
+    "cupola",
+    "beam",
+    "node",
+    "pmm",
+    "space",
+    "spaceship",
+    "noai",
+    "erlc"
+   ],
+   "categories": [
+    "Cars & Vehicles",
+    "Science & Technology"
+   ],
+   "description": "*Part One of my International Space Station model collection. The entire Space Station is being recreated in five parts*\n\nFor more detail about the modules follow the annotations on screen! \n\nThe fine details of the model were made to be as close to 1:1 as possible. However, creating a high detailed",
    "file": null
   },
   {
-   "uid": "a3c888aed8424954b8e93980cd107fc6",
-   "slug": "space-age-radio-a3c888",
-   "name": "Space Age Radio",
-   "author": "Tom Seddon",
-   "authorUrl": "https://sketchfab.com/bloodmeat08",
-   "url": "https://sketchfab.com/3d-models/space-age-radio-a3c888aed8424954b8e93980cd107fc6",
-   "source": "https://skfb.ly/ooDDN",
-   "license": "CC Attribution",
-   "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-   "downloadable": true,
-   "faces": 8064,
-   "vertices": 4183,
+   "uid": "70acc51413c84f6e9dbc4fe43a08eca2",
+   "slug": "international-space-station-interior-70acc5",
+   "name": "International Space Station |  Interior",
+   "author": "Arbin4444",
+   "authorUrl": "https://sketchfab.com/digilife4444",
+   "url": "https://sketchfab.com/3d-models/international-space-station-interior-70acc51413c84f6e9dbc4fe43a08eca2",
+   "source": "https://skfb.ly/oUKFP",
+   "license": "Standard",
+   "licenseUrl": "https://sketchfab.com/licenses",
+   "downloadable": false,
+   "faces": 203565,
+   "vertices": 105177,
    "tags": [
-    "music",
-    "sound",
-    "sci",
-    "fi",
-    "vintage",
-    "retro",
-    "ready",
-    "old",
-    "age",
-    "substancepainter",
-    "substance",
-    "asset",
-    "game",
-    "radio",
-    "space"
+    "destiny",
+    "capsule",
+    "cars",
+    "nasa",
+    "indoor",
+    "satellite",
+    "business",
+    "vr",
+    "esa",
+    "iss",
+    "fbx",
+    "spacestation",
+    "station",
+    "kitchen",
+    "commercial",
+    "#educational",
+    "columbus",
+    "interior-design",
+    "spacex",
+    "spaceship-sci-fi",
+    "vrchat",
+    "dealer",
+    "metaverse",
+    "firm",
+    "tranquility",
+    "photogrammetry",
+    "blender",
+    "house",
+    "car",
+    "ship",
+    "interior",
+    "space",
+    "spaceship",
+    "internationalspacestation"
    ],
    "categories": [
-    "Electronics & Gadgets",
-    "Science & Technology"
+    "Architecture",
+    "Furniture & Home"
    ],
-   "description": "Here is a awesome looking space age radio based off a real radio made in Japan in the 1960s.\n\n\nLow poly \n\n4k Textures",
+   "description": "This is a real-world size 3D model made by a professional architect, and all the elements of this model can be used in both personal and professional projects.\n\nIf you like the 3Dmodel I've created, then please buy me a cup of coffee.Thank you! \n-    https://paypal.me/liubin4444?country.x=C2&locale.",
    "file": null
   },
   {
@@ -1297,6 +1586,58 @@
     "Cars & Vehicles"
    ],
    "description": "This is a low poly 3d model of the SpaceX grasshopper for Geo-FS flight simulator.",
+   "file": "spacex-grasshopper-35c07a.glb",
+   "bytes": 2559872
+  },
+  {
+   "uid": "3aa50116a4894b0a9db678b3e4fd5ed2",
+   "slug": "spacex-superheavy-booster-9-v2-3aa501",
+   "name": "SpaceX Superheavy Booster 9 (V2)",
+   "author": "Echo_3",
+   "authorUrl": "https://sketchfab.com/Echo_3",
+   "url": "https://sketchfab.com/3d-models/spacex-superheavy-booster-9-v2-3aa50116a4894b0a9db678b3e4fd5ed2",
+   "source": "https://skfb.ly/oQDGB",
+   "license": "not downloadable",
+   "downloadable": false,
+   "faces": 3702945,
+   "vertices": 1871910,
+   "tags": [
+    "starship",
+    "aerospace",
+    "booster",
+    "rockets",
+    "rocket",
+    "spacex",
+    "space",
+    "superheavy",
+    "superheavyrocket",
+    "raptor-engine",
+    "spacexrocket"
+   ],
+   "categories": [
+    "Cars & Vehicles",
+    "Science & Technology"
+   ],
+   "description": "This is a high fidelity model of Spacex’s Superheavy Booster 9. It has rigged and animated grid fins, and will have full internal and external detail. See the previous iteration on my profile. \n\nUpdates beyond previous model:\n\n- Tweaked grid fin motor assemblies,\n- Added details to the Hot Stage Rin",
+   "file": null
+  },
+  {
+   "uid": "cab5f1a8309f4887b3106c877f815078",
+   "slug": "spacex-boca-chica-launchsite-january-cab5f1",
+   "name": "SpaceX Boca Chica Launchsite January",
+   "author": "Spaceport3D",
+   "authorUrl": "https://sketchfab.com/advocacy",
+   "url": "https://sketchfab.com/3d-models/spacex-boca-chica-launchsite-january-cab5f1a8309f4887b3106c877f815078",
+   "source": "https://skfb.ly/oILKx",
+   "license": "not downloadable",
+   "downloadable": false,
+   "faces": 487551,
+   "vertices": 243589,
+   "tags": [],
+   "categories": [
+    "Science & Technology"
+   ],
+   "description": "SpaceX Boca Chica Launchsite January",
    "file": null
   }
  ]
