@@ -25,13 +25,26 @@ async function getJSON(url, auth) {
 }
 async function resolve(url) {
   if (!/skfb\.ly/.test(url)) return url;
-  // follow the redirect; if it lands on a page without the model id, read it from the HTML
-  const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (model catalogue script)' } });
-  if (/[0-9a-f]{32}/.test(r.url) || /\/collections\//.test(r.url)) return r.url;
-  const html = await r.text();
-  const m = html.match(/sketchfab\.com\/(?:3d-models\/[^"'\s<>]*?[0-9a-f]{32}|models\/[0-9a-f]{32}|[^"'\s<>\/]+\/collections\/[^"'\s<>]*?[0-9a-f]{32})/);
-  if (m) return 'https://' + m[0];
-  throw new Error('could not resolve ' + url + ' (landed on ' + r.url + ')');
+  // skfb.ly/<code> forwards to sketchfab.com/s/<code>, which forwards to the model. Try both,
+  // with a pause between attempts (the short-link host throttles bursts), and read the model id
+  // from the final URL or, failing that, from the page.
+  const code = url.split('/').pop();
+  let last = '';
+  for (let i = 0; i < 4; i++) {
+    for (const u of [`https://sketchfab.com/s/${code}`, url]) {
+      try {
+        const r = await fetch(u, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', Accept: 'text/html' } });
+        if (/[0-9a-f]{32}/.test(r.url) || /\/collections\//.test(r.url)) return r.url;
+        const html = await r.text();
+        const m = html.match(/sketchfab\.com\/(?:3d-models\/[^"'\s<>]*?[0-9a-f]{32}|models\/[0-9a-f]{32}|[^"'\s<>\/]+\/collections\/[^"'\s<>]*?[0-9a-f]{32})/)
+          || html.match(/"uid"\s*:\s*"([0-9a-f]{32})"/);
+        if (m) return m[1] ? `https://sketchfab.com/models/${m[1]}` : 'https://' + m[0];
+        last = `${r.status} ${r.url} ${html.slice(0, 120).replace(/\s+/g, ' ')}`;
+      } catch (e) { last = e.message; }
+    }
+    await sleep(3000 * (i + 1));
+  }
+  throw new Error('could not resolve ' + url + ': ' + last);
 }
 const uidOf = (u) => (u.match(/([0-9a-f]{32})(?:[/?#]|$)/) || [])[1];
 
