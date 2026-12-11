@@ -1,6 +1,6 @@
 # Sketchfab models
 
-Fetched 2026-12-11T00:34:57.936Z (metadata only: no SKETCHFAB_TOKEN secret)
+Fetched 2026-12-11T00:36:44.814Z (metadata only: no SKETCHFAB_TOKEN secret)
 
 | Model | Author | License | Downloadable | Faces | File |
 |---|---|---|---|---|---|
@@ -12,6 +12,8 @@ Fetched 2026-12-11T00:34:57.936Z (metadata only: no SKETCHFAB_TOKEN secret)
 | [SpaceX AI Data Center AI1 STARMIND Satellite](https://sketchfab.com/3d-models/spacex-ai-data-center-ai1-starmind-satellite-8368f01ea4a144459845c862e64b08b3) | MechLab3D | not downloadable | no | 490928 |  |
 | [Sci-fi Supercomputer](https://sketchfab.com/3d-models/sci-fi-supercomputer-9464e880c35e4fd29c0cdb6fefe5ebba) | Jungle Jim | CC Attribution | yes | 542 |  |
 | [Astronaut by Jungle Jim](https://sketchfab.com/3d-models/astronaut-by-jungle-jim-c775a977606a4e4e990afe783c6bc845) | Jungle Jim | CC Attribution | yes | 68017 |  |
+| [Low Poly Sci-Fi Reactor Room / Cosmic Retro](https://sketchfab.com/3d-models/low-poly-sci-fi-reactor-room-cosmic-retro-d602eca7daf14800b9be92b41df53124) | PolynestLab Studio | not downloadable | no | 63644 |  |
+| [ISS Photogrammetry Interior](https://sketchfab.com/3d-models/iss-photogrammetry-interior-6a0ff2ea447347b2adcc813e1c9912a7) | VTX | CC Attribution-NonCommercial-ShareAlike | yes | 2493286 |  |
 | [Astral Sword colors](https://sketchfab.com/3d-models/astral-sword-colors-4f6396fd270a44849c9fc3d67976c220) | average c-pen enjoyer | CC Attribution | yes | 11556 |  |
 | [Optimus Prime Weapons](https://sketchfab.com/3d-models/optimus-prime-weapons-97e6da809c1947358671a2b72702e0a5) | Eveston - Elite Big Speakerman - Hugo | CC Attribution | yes | 27390 |  |
 | [Fnaf SOTM Warehouse Deep Storage](https://sketchfab.com/3d-models/fnaf-sotm-warehouse-deep-storage-37ba2b2c1b074d279363b897a30ebc4a) | skylajade69 | CC Attribution | yes | 411596 |  |
@@ -38,60 +40,58 @@ Fetched 2026-12-11T00:34:57.936Z (metadata only: no SKETCHFAB_TOKEN secret)
 
 ## Notes
 - profile stargazer9: 0 downloadable models
-- profile pPCLw: 0 downloadable models
-- profile pO9yB: 0 downloadable models
-- profile oFRLK: 0 downloadable models
-- profile LJKp: 0 downloadable models
-- profile onrHI: 0 downloadable models
-- profile o7UJR: 0 downloadable models
-- profile 6DnoC: 0 downloadable models
-- profile pQVp6: 0 downloadable models
-- profile oynoJ: 0 downloadable models
-- profile pNGLw: 0 downloadable models
-- profile 6REAt: 0 downloadable models
-- profile KGZP: 0 downloadable models
-- profile 6RSDn: 0 downloadable models
-- profile 6RIC9: 0 downloadable models
-- profile oyqxU: 0 downloadable models
-- profile op9Hy: 0 downloadable models
-- profile pzBMV: 0 downloadable models
-- profile pHVtO: 0 downloadable models
-- profile pHUQn: 0 downloadable models
-- profile p8vLn: 0 downloadable models
-- profile pvJ9Q: 0 downloadable models
-- profile pvJ9Z: 0 downloadable models
-- profile 6sWAQ: 0 downloadable models
-- profile 6v6Wr: 0 downloadable models
-- profile 699yP: 0 downloadable models
-- profile 6qMS8: 0 downloadable models
-- profile VpyP: 0 downloadable models
-- profile 6Rt86: 0 downloadable models
-- profile oysMD: 0 downloadable models
-- profile prQB8: 0 downloadable models
-- profile ovTsC: 0 downloadable models
-- profile pPR8V: 0 downloadable models
-- profile ouAJU: 0 downloadable models
+- FAILED https://skfb.ly/oFRLK: could not resolve https://skfb.ly/oFRLK (landed on https://sketchfab.com/s/oFRLK)
+- FAILED https://skfb.ly/LJKp: could not resolve https://skfb.ly/LJKp (landed on https://skfb.ly/LJKp)
+- FAILED https://skfb.ly/onrHI: could not resolve https://skfb.ly/onrHI (landed on https://skfb.ly/onrHI)
+- FAILED https://skfb.ly/o7UJR: could not resolve https://skfb.ly/o7UJR (landed on https://skfb.ly/o7UJR)
+- FAILED https://skfb.ly/6DnoC: could not resolve https://skfb.ly/6DnoC (landed on https://skfb.ly/6DnoC)
+- FAILED https://skfb.ly/pQVp6: could not resolve https://skfb.ly/pQVp6 (landed on https://skfb.ly/pQVp6)
+- FAILED https://skfb.ly/oynoJ: could not resolve https://skfb.ly/oynoJ (landed on https://skfb.ly/oynoJ)
+- FAILED https://skfb.ly/pNGLw: could not resolve https://skfb.ly/pNGLw (landed on https://skfb.ly/pNGLw)
+- FAILED https://skfb.ly/6REAt: could not resolve https://skfb.ly/6REAt (landed on https://skfb.ly/6REAt)
+- FAILED https://skfb.ly/KGZP: could not resolve https://skfb.ly/KGZP (landed on https://skfb.ly/KGZP)
+- FAILED https://skfb.ly/6RSDn: could not resolve https://skfb.ly/6RSDn (landed on https://skfb.ly/6RSDn)
+- FAILED https://skfb.ly/6RIC9: could not resolve https://skfb.ly/6RIC9 (landed on https://skfb.ly/6RIC9)
+- FAILED https://skfb.ly/oyqxU: could not resolve https://skfb.ly/oyqxU (landed on https://skfb.ly/oyqxU)
+- FAILED https://skfb.ly/op9Hy: could not resolve https://skfb.ly/op9Hy (landed on https://skfb.ly/op9Hy)
+- FAILED https://skfb.ly/pzBMV: could not resolve https://skfb.ly/pzBMV (landed on https://skfb.ly/pzBMV)
+- FAILED https://skfb.ly/pHVtO: could not resolve https://skfb.ly/pHVtO (landed on https://skfb.ly/pHVtO)
+- FAILED https://skfb.ly/pHUQn: could not resolve https://skfb.ly/pHUQn (landed on https://skfb.ly/pHUQn)
+- FAILED https://skfb.ly/p8vLn: could not resolve https://skfb.ly/p8vLn (landed on https://skfb.ly/p8vLn)
+- FAILED https://skfb.ly/pvJ9Q: could not resolve https://skfb.ly/pvJ9Q (landed on https://skfb.ly/pvJ9Q)
+- FAILED https://skfb.ly/pvJ9Z: could not resolve https://skfb.ly/pvJ9Z (landed on https://skfb.ly/pvJ9Z)
+- FAILED https://skfb.ly/6sWAQ: could not resolve https://skfb.ly/6sWAQ (landed on https://skfb.ly/6sWAQ)
+- FAILED https://skfb.ly/6v6Wr: could not resolve https://skfb.ly/6v6Wr (landed on https://skfb.ly/6v6Wr)
+- FAILED https://skfb.ly/699yP: could not resolve https://skfb.ly/699yP (landed on https://skfb.ly/699yP)
+- FAILED https://skfb.ly/6qMS8: could not resolve https://skfb.ly/6qMS8 (landed on https://skfb.ly/6qMS8)
+- FAILED https://skfb.ly/VpyP: could not resolve https://skfb.ly/VpyP (landed on https://skfb.ly/VpyP)
+- FAILED https://skfb.ly/6Rt86: could not resolve https://skfb.ly/6Rt86 (landed on https://skfb.ly/6Rt86)
+- FAILED https://skfb.ly/oysMD: could not resolve https://skfb.ly/oysMD (landed on https://skfb.ly/oysMD)
+- FAILED https://skfb.ly/prQB8: could not resolve https://skfb.ly/prQB8 (landed on https://skfb.ly/prQB8)
+- FAILED https://skfb.ly/ovTsC: could not resolve https://skfb.ly/ovTsC (landed on https://skfb.ly/ovTsC)
+- FAILED https://skfb.ly/pPR8V: could not resolve https://skfb.ly/pPR8V (landed on https://skfb.ly/pPR8V)
+- FAILED https://skfb.ly/ouAJU: could not resolve https://skfb.ly/ouAJU (landed on https://skfb.ly/ouAJU)
 - collection https://sketchfab.com/12gsGaming/collections/level-design-6e9e65cea2ad4d9caf067081e4f45ffb: 24 models
-- profile pHqZr: 0 downloadable models
-- profile pNBS6: 0 downloadable models
-- profile ooDDN: 0 downloadable models
-- profile pQsBK: 0 downloadable models
-- profile pwRFq: 0 downloadable models
-- profile oJJO7: 0 downloadable models
-- profile 6DqWG: 0 downloadable models
-- profile 6QSD9: 0 downloadable models
-- profile 6Y7MC: 0 downloadable models
-- profile oUKFP: 0 downloadable models
-- profile pRqTr: 0 downloadable models
-- profile JBZv: 0 downloadable models
-- profile oN9vJ: 0 downloadable models
-- profile o88Cz: 0 downloadable models
-- profile o88DE: 0 downloadable models
-- profile o88Dw: 0 downloadable models
-- profile o88Cp: 0 downloadable models
-- profile oQDGB: 0 downloadable models
-- profile 6WECR: 0 downloadable models
-- profile 6ZBLY: 0 downloadable models
-- profile 6RTsX: 0 downloadable models
-- profile oILKx: 0 downloadable models
+- FAILED https://skfb.ly/pHqZr: could not resolve https://skfb.ly/pHqZr (landed on https://skfb.ly/pHqZr)
+- FAILED https://skfb.ly/pNBS6: could not resolve https://skfb.ly/pNBS6 (landed on https://skfb.ly/pNBS6)
+- FAILED https://skfb.ly/ooDDN: could not resolve https://skfb.ly/ooDDN (landed on https://skfb.ly/ooDDN)
+- FAILED https://skfb.ly/pQsBK: could not resolve https://skfb.ly/pQsBK (landed on https://skfb.ly/pQsBK)
+- FAILED https://skfb.ly/pwRFq: could not resolve https://skfb.ly/pwRFq (landed on https://skfb.ly/pwRFq)
+- FAILED https://skfb.ly/oJJO7: could not resolve https://skfb.ly/oJJO7 (landed on https://skfb.ly/oJJO7)
+- FAILED https://skfb.ly/6DqWG: could not resolve https://skfb.ly/6DqWG (landed on https://skfb.ly/6DqWG)
+- FAILED https://skfb.ly/6QSD9: could not resolve https://skfb.ly/6QSD9 (landed on https://skfb.ly/6QSD9)
+- FAILED https://skfb.ly/6Y7MC: could not resolve https://skfb.ly/6Y7MC (landed on https://skfb.ly/6Y7MC)
+- FAILED https://skfb.ly/oUKFP: could not resolve https://skfb.ly/oUKFP (landed on https://skfb.ly/oUKFP)
+- FAILED https://skfb.ly/pRqTr: could not resolve https://skfb.ly/pRqTr (landed on https://skfb.ly/pRqTr)
+- FAILED https://skfb.ly/JBZv: could not resolve https://skfb.ly/JBZv (landed on https://skfb.ly/JBZv)
+- FAILED https://skfb.ly/oN9vJ: could not resolve https://skfb.ly/oN9vJ (landed on https://skfb.ly/oN9vJ)
+- FAILED https://skfb.ly/o88Cz: could not resolve https://skfb.ly/o88Cz (landed on https://skfb.ly/o88Cz)
+- FAILED https://skfb.ly/o88DE: could not resolve https://skfb.ly/o88DE (landed on https://skfb.ly/o88DE)
+- FAILED https://skfb.ly/o88Dw: could not resolve https://skfb.ly/o88Dw (landed on https://skfb.ly/o88Dw)
+- FAILED https://skfb.ly/o88Cp: could not resolve https://skfb.ly/o88Cp (landed on https://skfb.ly/o88Cp)
+- FAILED https://skfb.ly/oQDGB: could not resolve https://skfb.ly/oQDGB (landed on https://skfb.ly/oQDGB)
+- FAILED https://skfb.ly/6WECR: could not resolve https://skfb.ly/6WECR (landed on https://skfb.ly/6WECR)
+- FAILED https://skfb.ly/6ZBLY: could not resolve https://skfb.ly/6ZBLY (landed on https://skfb.ly/6ZBLY)
+- FAILED https://skfb.ly/6RTsX: could not resolve https://skfb.ly/6RTsX (landed on https://skfb.ly/6RTsX)
+- FAILED https://skfb.ly/oILKx: could not resolve https://skfb.ly/oILKx (landed on https://skfb.ly/oILKx)
 - FAILED model 8d547b054e8d4c17b22477a3c89169c9: 404 https://api.sketchfab.com/v3/models/8d547b054e8d4c17b22477a3c89169c9
