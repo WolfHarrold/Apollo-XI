@@ -25,8 +25,13 @@ async function getJSON(url, auth) {
 }
 async function resolve(url) {
   if (!/skfb\.ly/.test(url)) return url;
-  const r = await fetch(url, { redirect: 'manual' });
-  return r.headers.get('location') || url;
+  // follow the redirect; if it lands on a page without the model id, read it from the HTML
+  const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (model catalogue script)' } });
+  if (/[0-9a-f]{32}/.test(r.url) || /\/collections\//.test(r.url)) return r.url;
+  const html = await r.text();
+  const m = html.match(/sketchfab\.com\/(?:3d-models\/[^"'\s<>]*?[0-9a-f]{32}|models\/[0-9a-f]{32}|[^"'\s<>\/]+\/collections\/[^"'\s<>]*?[0-9a-f]{32})/);
+  if (m) return 'https://' + m[0];
+  throw new Error('could not resolve ' + url + ' (landed on ' + r.url + ')');
 }
 const uidOf = (u) => (u.match(/([0-9a-f]{32})(?:[/?#]|$)/) || [])[1];
 
@@ -43,12 +48,12 @@ for (const link of links) {
       notes.push(`collection ${url}: ${res.results?.length || 0} models`);
     } else if (/\/3d-models\/|\/models\//.test(url)) {
       const uid = uidOf(url); if (uid) uids.set(uid, link); else notes.push('no uid in ' + url);
-    } else {
+    } else if (/^https:\/\/sketchfab\.com\/[^/]+\/?$/.test(url)) {
       const user = url.replace(/\/$/, '').split('/').pop();
       const res = await getJSON(`${API}/models?user=${encodeURIComponent(user)}&downloadable=true&sort_by=-likeCount&count=${MAX_MODELS_FROM_LISTS}`);
       for (const m of res.results || []) uids.set(m.uid, link);
       notes.push(`profile ${user}: ${res.results?.length || 0} downloadable models`);
-    }
+    } else notes.push('unrecognised link ' + link + ' -> ' + url);
   } catch (e) { notes.push(`FAILED ${link}: ${e.message}`); }
   await sleep(400);
 }
