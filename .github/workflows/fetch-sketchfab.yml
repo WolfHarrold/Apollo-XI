@@ -1,0 +1,41 @@
+name: Fetch Sketchfab models
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fetch_skfb.mjs', 'tools/sketchfab-links.txt', '.github/workflows/fetch-sketchfab.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Catalogue (and download, if the SKETCHFAB_TOKEN secret is set)
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+        run: node tools/fetch_skfb.mjs
+      - name: Optimise downloads for phones (meshopt + webp, textures max 2048)
+        run: |
+          shopt -s nullglob
+          files=(assets/sketchfab/raw/*.glb)
+          if [ ${#files[@]} -gt 0 ]; then
+            npm ci --no-audit --no-fund
+            for f in "${files[@]}"; do
+              out="assets/sketchfab/$(basename "$f")"
+              npx gltf-transform optimize "$f" "$out" --compress meshopt --texture-compress webp --texture-size 2048 || echo "optimise failed: $f"
+              if [ -f "$out" ] && [ $(stat -c%s "$out") -gt 90000000 ]; then echo "too big after optimise: $out"; rm "$out"; fi
+            done
+          fi
+          rm -rf assets/sketchfab/raw
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sketchfab
+          git diff --cached --quiet || git commit -m "Fetch Sketchfab models"
+          git pull --rebase
+          git push
