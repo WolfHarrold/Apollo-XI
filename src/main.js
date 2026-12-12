@@ -895,7 +895,6 @@ loadAny(['/_blob/2e2cb42b47f62a06337f781f89e216d5', 'cm_exterior.glb'], 'Capsule
   dish.scale.setScalar(0.97); dish.position.y = 0.012;
   cmShellObj.grp.add(turn, dish);
   world.exterior = turn;
-  if (world.hatch) world.hatch.translateZ(-0.09);
   renderStatic();
 }).catch((e) => { console.warn('hull scan', e); });
 
@@ -910,16 +909,20 @@ loadAny(['/_blob/6c19e61101d414feb4056fa515f25465', 'hatch.glb'], 'Crew hatch').
   const inner = new THREE.Group(); inner.add(h); h.position.sub(c); // centre it; the scan is tall in Y and thin in Z
   if (HATCH_FLIP) inner.rotation.y = Math.PI;
   const holder = new THREE.Group(); holder.add(inner);
-  const y = 1.25, ang = 0, R = cmShellObj.radiusAt(y), tanA = cmShellObj.tanA, depth = sz.z * 0.5;
+  // The scanned hull's hatch opening (measured by ray casts on cm_exterior.glb): centred at y 1.555 m,
+  // cone radius 1.338 m there, straight out along +X. Put the hatch's outer face flush with that skin.
+  const q = new URLSearchParams(location.search);
+  const y = +(q.get('hy') ?? 1.555), ang = 0, tanA = cmShellObj.tanA, depth = sz.z * 0.5;
+  const R = +(q.get('hr') ?? 1.338);
   const nrm = new THREE.Vector3(Math.cos(ang), tanA, Math.sin(ang)).normalize(); // outward normal of the cone wall
-  holder.position.set(Math.cos(ang) * R, y, Math.sin(ang) * R).addScaledVector(nrm, -depth + 0.07); // flat hatch vs curved wall: sit a little proud
+  holder.position.set(Math.cos(ang) * R, y, Math.sin(ang) * R).addScaledVector(nrm, -depth + +(q.get('hp') ?? 0.03));
   holder.lookAt(holder.position.clone().add(nrm)); // local +Z points out of the capsule
+  inner.rotation.z = +(q.get('hroll') ?? 0.01); holder.translateX(+(q.get('hx') ?? -0.03)); inner.scale.x = +(q.get('hsx') ?? 1.08);
   holder.scale.setScalar(cmShellObj.grp.scale.x);
   holder.position.multiplyScalar(cmShellObj.grp.scale.x);
   cmGroup.add(holder);
   cmShellObj.hatch.visible = false;
   world.hatch = holder;
-  if (world.exterior) holder.translateZ(-0.09); // the scanned hull has its own hatch skin: tuck ours behind it
   renderStatic();
 }).catch((e) => { console.warn('hatch', e); });
 cmShellObj.grp.traverse((o) => o.layers.enable(2));
