@@ -5,6 +5,7 @@ import { GLSL_COMMON, heightCPU, buildFootprints, CM_POS, MOON_R, hsh, u01, PC_N
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeLaunchSite, LAUNCH } from './launchsite.js';
 import { makeLunarBase, BASE } from './lunarbase.js';
+import { makeMaterials, makeTVCamera, makePSE, makeLRRR, makeSWC } from './easep.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -514,78 +515,25 @@ const flag = makeFlag();
 // Built procedurally to real dimensions from Apollo 11 photos and the EASEP / SWC / TV camera specs.
 function makeSurfaceHardware() {
   const grp = new THREE.Group();
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a446, metalness: 1, roughness: 0.32 });
-  const foilDark = new THREE.MeshStandardMaterial({ color: 0x2a2622, metalness: 0.6, roughness: 0.45 });
-  const alu = new THREE.MeshStandardMaterial({ color: 0xc9c9c6, metalness: 0.9, roughness: 0.35 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, metalness: 0.1, roughness: 0.7 });
-  const cellMat = (() => { // solar cells: dark blue grid
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d');
-    c.fillStyle = '#10182c'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#3b4a6a'; c.lineWidth = 1;
-    for (let x = 0; x <= 256; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 128); c.stroke(); }
-    for (let y = 0; y <= 128; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); }
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    return new THREE.MeshStandardMaterial({ map: t, metalness: 0.7, roughness: 0.25 });
-  })();
   const at = (r, a, rotY = 0) => { const o = new THREE.Group(); const x = Math.cos(a) * r, z = Math.sin(a) * r; o.position.set(x, maxGround(x, z, 0.4, 8) - 0.01, z); o.rotation.y = rotY; return o; };
-  const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  const rod = (len, r, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m);
   const placed = [];
 
-  // Passive Seismic Experiment: gold-foil-skirted body ~0.6 m, two solar wings ~2.3 m tip to tip
-  {
-    const o = at(15.5, LADDER - 0.75, 0.4);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.42, 8), gold); body.position.y = 0.21;
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.14, 8), foilDark); top.position.y = 0.49;
-    const ant = rod(0.35, 0.008, alu); ant.position.set(0.05, 0.7, 0);
-    o.add(body, top, ant);
-    for (const s of [-1, 1]) {
-      const w = box(0.95, 0.012, 0.55, cellMat); w.position.set(s * 0.72, 0.42, 0); w.rotation.z = s * 0.12; o.add(w);
-      const arm = rod(0.3, 0.012, alu); arm.rotation.z = Math.PI / 2; arm.position.set(s * 0.26, 0.42, 0); o.add(arm);
-    }
-    placed.push(o);
-  }
-  // Laser Ranging Retroreflector: 46 x 46 cm array of 100 fused-silica corner cubes, tilted to Earth
-  {
-    const o = at(12, LADDER - 0.9, -0.5);
-    const base = box(0.62, 0.06, 0.4, white); base.position.y = 0.03;
-    const panel = new THREE.Group(); panel.position.set(0, 0.22, 0); panel.rotation.x = -0.65;
-    panel.add(box(0.46, 0.04, 0.46, alu));
-    const cube = new THREE.MeshStandardMaterial({ color: 0x222833, metalness: 1, roughness: 0.05 });
-    const cg = new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12);
-    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const m = new THREE.Mesh(cg, cube); m.position.set(-0.2 + i * 0.0445, 0.026, -0.2 + j * 0.0445); panel.add(m); }
-    const leg = rod(0.26, 0.01, alu); leg.position.set(0, 0.12, 0.12); leg.rotation.x = 0.5;
-    o.add(base, panel, leg);
-    placed.push(o);
-  }
-  // Solar Wind Composition experiment: aluminium foil 30 x 140 cm on a telescoping pole, facing the sun
-  {
-    const o = at(7.5, LADDER + 0.3, Math.atan2(sunDir.x, sunDir.z));
-    const pole = rod(1.65, 0.012, alu); pole.position.y = 0.82;
-    const foil = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 1.4, 1, 12), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 1, roughness: 0.18, side: THREE.DoubleSide }));
-    const fp = foil.geometry.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getY(i) * 6) * 0.012);
-    foil.geometry.computeVertexNormals(); foil.position.set(0, 0.9, 0.02);
-    const xbar = rod(0.32, 0.008, alu); xbar.rotation.z = Math.PI / 2; xbar.position.y = 1.6;
-    o.add(pole, foil, xbar);
-    placed.push(o);
-  }
+  const hm = makeMaterials();
+  // Passive Seismic Experiment (EASEP), ~15 m south-west of the LM
+  { const o = at(15.5, LADDER - 0.75, 0.4); o.add(makePSE(hm)); placed.push(o); }
+  // Laser Ranging Retroreflector, tilted toward Earth
+  { const o = at(12, LADDER - 0.9, -0.5); o.add(makeLRRR(hm)); placed.push(o); }
+  // Solar Wind Composition foil, facing the sun
+  { const o = at(7.5, LADDER + 0.3, Math.atan2(sunDir.x, sunDir.z)); o.add(makeSWC(hm)); placed.push(o); }
   // Westinghouse lunar TV camera on its tripod, cable back to the LM's equipment bay
   let tvPos;
   {
     const o = at(18, LADDER + 1.6, -(LADDER + 1.6) - Math.PI / 2);
-    for (let k = 0; k < 3; k++) { // legs from a 0.55 m footprint up to the camera mount
-      const a = k * Math.PI * 2 / 3;
-      const foot = new THREE.Vector3(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55), top = new THREE.Vector3(Math.cos(a) * 0.04, 1.12, Math.sin(a) * 0.04);
-      const dir = top.clone().sub(foot), leg = rod(dir.length(), 0.011, alu);
-      leg.position.copy(foot).addScaledVector(dir, 0.5);
-      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-      o.add(leg);
-    }
-    const mount = rod(0.1, 0.03, alu); mount.position.y = 1.14; o.add(mount);
-    const cam = box(0.27, 0.17, 0.43, foilDark); cam.position.y = 1.22;
-    const lens = rod(0.12, 0.045, new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.4, roughness: 0.3 })); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.22, -0.27);
-    const hood = box(0.29, 0.03, 0.46, gold); hood.position.y = 1.32;
-    o.add(cam, lens, hood);
-    placed.push(o); tvPos = o.position.clone();
+    const gy = o.position.y, ca = Math.cos(o.rotation.y), sa = Math.sin(o.rotation.y);
+    // tripod feet follow the ground: local (x, z) -> world, minus the group's own height
+    const tv = makeTVCamera(hm, (x, z) => groundAt(o.position.x + x * ca + z * sa, o.position.z - x * sa + z * ca) - gy + 0.005);
+    o.add(tv); o.updateMatrixWorld(true);
+    placed.push(o); tvPos = o.localToWorld(tv.userData.cableOut.clone());
   }
   // the TV cable: a flat curve lying on the regolith from the tripod to the descent stage
   {
@@ -975,7 +923,7 @@ const places = () => {
     towertop: { p: [LAUNCH.x - 24 + 26, launch.top + 175, LAUNCH.z + 34], look: [LAUNCH.x, launch.top + 128, LAUNCH.z], abs: true },
     lw: { p: [LW.x - LW.R * 0.95, 1.8, LW.z + 3], look: [LW.x + 2, 0.3, LW.z] },
     easep: { p: [Math.cos(la - 0.95) * 10.2, 0.9, Math.sin(la - 0.95) * 10.2], look: [Math.cos(la - 0.8) * 14.2, 0.1, Math.sin(la - 0.8) * 14.2] },
-    tv: { p: [Math.cos(la + 1.5) * 15.3, 1.4, Math.sin(la + 1.5) * 15.3], look: [Math.cos(la + 1.6) * 18, 1.0, Math.sin(la + 1.6) * 18] },
+    tv: { p: [Math.cos(la + 1.585) * 19.3, 1.2, Math.sin(la + 1.585) * 19.3], look: [Math.cos(la + 1.6) * 18, 0.85, Math.sin(la + 1.6) * 18] },
   };
   const toW = (x, y, z) => cmGroup.localToWorld(new THREE.Vector3(x, y, z));
   const sc = cmShellObj.grp.scale.x;
