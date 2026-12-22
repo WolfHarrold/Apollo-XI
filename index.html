@@ -143,5 +143,17 @@ body:not(.touch) .hint{display:none}
   <p class="credit">Capsule interior: Smithsonian NASM 3D scan (CC0). Lunar Module: NASA 3D Resources. Terrain is procedural, built at real scale.</p>
 </div>
 <script src="main.js"></script>
+<script>/* Logo goes home: clicking the logo or app name returns to the home screen. */
+(()=>{const B=".hud h1",H="reload";
+const home=()=>{try{if(H==="reload"){location.href=location.href.split("#")[0];return}
+ if(H.startsWith("hash:")){const x=H.slice(5);if(location.hash!==x)location.hash=x;else dispatchEvent(new HashChangeEvent("hashchange"))}
+ else if(H!=="top"){const t=document.querySelector(H);if(t)t.click()}}catch(e){}
+ scrollTo({top:0,behavior:"smooth"});document.querySelectorAll("main,[role=main]").forEach(m=>{if(m.scrollTop)m.scrollTop=0})};
+const tag=()=>document.querySelectorAll(B).forEach(el=>{if(el.dataset.homeLink)return;el.dataset.homeLink="1";el.style.cursor="pointer";if(!el.title)el.title="Go to the home screen";
+ if(!el.matches("a[href],button")){el.setAttribute("role","link");el.tabIndex=0;el.setAttribute("aria-label",(el.getAttribute("aria-label")||el.textContent.replace(/\s+/g," ").trim())+". Go to the home screen")}});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(B)){e.preventDefault();e.stopPropagation();home()}},true);
+document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest(B);if(el&&(e.key==="Enter"||(e.key===" "&&!el.matches("a[href]")))){e.preventDefault();e.stopPropagation();home()}},true);
+tag();new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
 </body>
 </html>
