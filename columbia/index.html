@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apollo XI: Inside Columbia</title>
+<meta name="claude:search" content="An interactive 3D tour of the Apollo 11 Command Module Columbia, built from Smithsonian 3D scans. Look around the cabin, step through ten numbered stops, open the crew hatch, and turn the real hatch around on its own. Dark amber glass-cockpit interface, like a museum virtual tour or a spacecraft walkthrough.">
+<style>
+/* VOICE: calm, exact, museum-grade; short plain sentences (ASD-100).
+   IDEA: a glass-cockpit display bolted around a window into the real cabin.
+   PICTURE: the full-screen 3D scan of Columbia; the UI frames it and never covers the centre.
+   COLOUR and TYPE: Phosphor 21, Amber dark glass. Chakra Petch titles and readouts, IBM Plex Sans body, IBM Plex Mono labels.
+   LAYOUT: header top, info card bottom on phones and left on wide screens, control dock at the bottom. */
+@font-face{font-family:"Chakra Petch";font-weight:600;src:url(fonts/ChakraPetch-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Chakra Petch";font-weight:700;src:url(fonts/ChakraPetch-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(fonts/IBMPlexSans-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(fonts/IBMPlexSans-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(fonts/IBMPlexMono-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(fonts/IBMPlexMono-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#0e0a07;--deep:#130d09;--panel:#1a120c;--hi:#22160d;--fill:#2a1a10;--border:#4a2f1d;--line:#5a3a24;--t1:#ffb238;--body:#f3ddb8;--text2:#c9a77a;--t2:#d9a04a;--dim:#a9875f;--on:#0e0a07;
+--glass:rgba(26,18,12,.92);--tint:rgba(255,200,130,.07);--sh:inset 0 1px 0 rgba(255,214,160,.55),inset 0 0 28px rgba(255,170,60,.07),0 8px 24px rgba(0,0,0,.45);--glow:0 0 18px rgba(255,178,56,.5),0 0 2px rgba(217,160,74,.6);
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--disp:"Chakra Petch","IBM Plex Sans",sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--body);font:16px/1.5 var(--sans)}
+button{font:600 13px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--t1);background:var(--fill);border:1px solid var(--line);border-radius:0;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button:hover{background:var(--hi);border-color:var(--t2)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--t1);color:var(--on);border-color:var(--t1)}
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--t1)}
+.glass{background:linear-gradient(var(--tint),transparent 45%),var(--glass);border:1px solid var(--border);border-radius:2px;box-shadow:var(--sh);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lab{font:600 12px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;background:radial-gradient(120% 80% at 50% 0%,rgba(255,150,50,.13),transparent 60%),radial-gradient(100% 70% at 50% 100%,rgba(120,70,30,.18),transparent 60%),var(--bg)}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--t1)}
+.top{position:fixed;top:calc(var(--st) + 8px);left:8px;right:8px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 12px;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:28px;height:28px;flex:none;color:var(--t1)}
+.brand h1{margin:0;font:700 15px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--t1);text-shadow:var(--glow)}
+.brand p{margin:3px 0 0}
+.tabs{display:flex;gap:2px}
+.tabs button{padding:0 16px}
+@media(max-width:420px){.brand p{display:none}.tabs button{padding:0 12px}}
+</style>
+<header class="top glass">
+  <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="9" width="5" height="7" fill="currentColor"/><path d="M9 25h10" stroke="currentColor" stroke-width="2"/></svg>
+    <div><h1>Apollo XI</h1><p class="lab">Command Module Columbia</p></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="View">
+    <button id="tabCabin" role="tab" aria-selected="true" aria-controls="card">Cabin</button>
+    <button id="tabHatch" role="tab" aria-selected="false" aria-controls="card">Hatch</button>
+  </nav>
+</header>
+
+<canvas id="stage" tabindex="0" role="img" aria-label="3D view of the Apollo 11 Command Module. Drag or use the arrow keys to look around. Use the plus and minus keys to zoom."></canvas>
+
+<style>
+#marks{position:fixed;inset:0;pointer-events:none;z-index:2}
+.mk{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;min-width:0;padding:0;margin:-22px 0 0 -22px;background:none;border:0;display:grid;place-items:center;will-change:transform}
+.mk span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--t1);background:rgba(14,10,7,.88);font:700 14px/1 var(--disp);letter-spacing:0;color:var(--t1);box-shadow:0 0 12px rgba(255,178,56,.55)}
+.mk:hover{background:none}.mk:hover span{background:var(--hi)}
+.mk[aria-current=true] span{background:var(--t1);color:var(--on)}
+.mk[hidden]{display:none}
+</style>
+<div id="marks"></div>
+
+<style>
+#card{position:fixed;left:8px;right:8px;bottom:calc(var(--sb) + 116px);max-height:32vh;overflow:auto;padding:14px 16px 16px;z-index:3}
+#card h2{margin:6px 0 8px;font:600 22px/1.15 var(--disp);color:var(--t1);text-wrap:balance}
+#card p{margin:0 0 10px;max-width:62ch}
+#card .src{font-size:14px;color:var(--dim);margin:0}
+#card a{color:var(--t2);text-underline-offset:3px}
+.cardtop{display:flex;align-items:center;gap:8px}
+.cardtop .lab{margin-right:auto}
+#hideCard{min-height:44px;padding:0 12px}
+#card.min{max-height:none}#card.min .cbody{display:none}#card.min h2{margin-bottom:0}
+@media(min-width:900px){#card{left:16px;right:auto;top:calc(var(--st) + 84px);bottom:auto;width:380px;max-height:calc(100vh - 220px)}}
+</style>
+<aside id="card" class="glass" aria-labelledby="cardTitle">
+  <div class="cardtop"><span class="lab" id="cardStep">Stop 01/10</span><button id="hideCard" aria-expanded="true" aria-controls="cbody">Hide info</button></div>
+  <h2 id="cardTitle" aria-live="polite">Side Hatch</h2>
+  <div class="cbody" id="cbody"><p id="cardText"></p><p class="src" id="cardSrc"></p></div>
+</aside>
+
+<style>
+#dock{position:fixed;left:8px;right:8px;bottom:calc(var(--sb) + 8px);padding:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;z-index:3}
+#dock .row2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:4px}
+#dock button{padding:0 6px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read{display:none}
+#dock.solo .row2{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:900px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(860px,calc(100vw - 32px));grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.2fr)}#dock .row2{display:contents}#dock.solo{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.2fr)}
+.read{display:flex;flex-direction:column;justify-content:center;padding:0 10px;background:var(--deep);border:1px solid var(--border)}
+.read b{font:700 18px/1.1 var(--disp);color:var(--t1)}}
+</style>
+<nav id="dock" class="glass" aria-label="Tour controls">
+  <button id="prev" aria-label="Prev: previous stop">&#9664; Prev</button>
+  <button id="openList" aria-haspopup="dialog">Stops <span id="stepNum">01/10</span></button>
+  <button id="next" aria-label="Next stop">Next &#9654;</button>
+  <div class="row2">
+    <button id="hatchBtn" aria-pressed="false">Open hatch</button>
+    <button id="zoomOut" aria-label="Zoom out">&minus;</button>
+    <button id="zoomIn" aria-label="Zoom in">+</button>
+    <button id="aboutBtn" aria-haspopup="dialog" aria-label="Info: about and settings">Info</button>
+  </div>
+  <div class="read" aria-hidden="true"><span class="lab">Heading</span><b id="hdg">000&deg;</b></div>
+</nav>
+
+<style>
+dialog{color:var(--body);padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 48px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--border)}
+.dh h2{margin:0 auto 0 0;font:600 20px/1.15 var(--disp);color:var(--t1)}
+.db{padding:12px 16px 18px;overflow:auto}
+.db h3{font:600 16px/1.2 var(--disp);color:var(--t1);margin:18px 0 6px;letter-spacing:.06em}
+.db p,.db li{max-width:62ch}.db a{color:var(--t2)}
+#stopList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#stopList button{width:100%;display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;font:500 16px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--body)}
+#stopList button b{font:700 14px/1 var(--disp);color:var(--t1);width:2.2em}
+#stopList button[aria-current=true]{background:var(--hi);border-color:var(--t1)}
+fieldset{border:1px solid var(--border);padding:8px 12px 12px;margin:8px 0}
+legend{padding:0 6px}
+.radios{display:flex;gap:6px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--fill);cursor:pointer}
+.radios input{accent-color:var(--t1);width:18px;height:18px}
+</style>
+<dialog id="listDlg" class="glass" aria-labelledby="listTitle">
+  <div class="dh"><h2 id="listTitle">Cabin Stops</h2><button class="close" aria-label="Close the stops list">Close</button></div>
+  <div class="db"><ol id="stopList"></ol></div>
+</dialog>
+
+<dialog id="aboutDlg" class="glass" aria-labelledby="aboutTitle">
+  <div class="dh"><h2 id="aboutTitle">About This Tour</h2><button class="close" aria-label="Close about and settings">Close</button></div>
+  <div class="db">
+    <p>Columbia is the Apollo 11 Command Module. It was the living area for Neil Armstrong, Buzz Aldrin and Michael Collins for most of the mission in July 1969. This tour uses the Smithsonian's 3D scans of the real cabin and the real crew hatch.</p>
+    <h3>How To Use It</h3>
+    <ul>
+      <li>Drag to look around. On a keyboard, select the 3D view, then use the arrow keys.</li>
+      <li>Pinch, scroll or use the + and &minus; buttons to zoom.</li>
+      <li>Select a number in the view, or use Prev, Next and Stops, to move to a part.</li>
+      <li>Select Hatch at the top to turn the real hatch around on its own.</li>
+    </ul>
+    <fieldset><legend class="lab">Model detail</legend>
+      <div class="radios"><label><input type="radio" name="q" value="high"> High (9.6 MB)</label><label><input type="radio" name="q" value="low"> Low (6.5 MB)</label></div>
+      <p class="src" style="margin:8px 0 0;color:var(--dim)">Use Low on older phones. The models load again when you change this.</p>
+    </fieldset>
+    <h3>Sources</h3>
+    <ul>
+      <li>3D scans: <a href="https://3d.si.edu/object/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125">Command Module, Apollo 11</a> and <a href="https://3d.si.edu/object/3d/hatch-crew-apollo-11:e7514eea-3f12-490d-a2d0-999f2a1a70f7">Hatch, Crew, Apollo 11</a>. Smithsonian National Air and Space Museum. CC0 (public domain).</li>
+      <li>Hatch part names: Project Egress technical drawings by Andrew Barth, 2019.</li>
+      <li>Facts: Smithsonian National Air and Space Museum, NASA Apollo 11 Flight Journal and the news reports linked on each stop.</li>
+    </ul>
+    <p class="src" style="color:var(--dim)">This is a personal project. It is not an official Smithsonian or NASA page. I made the models smaller for phones, so small details are softer than in the full scans.</p>
+  </div>
+</dialog>
+
+<style>
+#boot{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,rgba(255,150,50,.13),transparent 60%),radial-gradient(100% 70% at 50% 100%,rgba(120,70,30,.18),transparent 60%),var(--bg)}
+#boot::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 140px rgba(0,0,0,.75)}
+.bootbox{position:relative;z-index:1;width:min(520px,100%);padding:28px 24px}
+.bootbox h2{margin:4px 0 6px;font:700 clamp(36px,10vw,52px)/.95 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--t1);text-shadow:var(--glow)}
+.bootbox p{margin:0 0 16px}
+.bar{height:10px;background:var(--deep);border:1px solid var(--border);margin:18px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--t1);box-shadow:0 0 12px rgba(255,178,56,.55);transition:width .2s linear}
+#enter{margin-top:18px;width:100%;font-size:15px}
+#enter[hidden],#boot[hidden]{display:none}
+#bootErr{color:#ff7a66}
+</style>
+<div id="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
+  <div class="bootbox glass">
+    <span class="lab">Phosphor 21 &middot; 3D tour</span>
+    <h2 id="bootTitle">Apollo XI</h2>
+    <p>Go inside Columbia, the Apollo 11 Command Module. Look around the real cabin, find the crew's notes and open the hatch.</p>
+    <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    <p class="lab" id="bootMsg" role="status">Loading the cabin model&hellip;</p>
+    <p id="bootErr" hidden></p>
+    <button id="enter" hidden>Enter the cabin</button>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+{
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180, RM=matchMedia('(prefers-reduced-motion: reduce)');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const SI='Smithsonian National Air and Space Museum';
+const SRC={
+  egress:['Smithsonian: Project Egress Hatch Reproduction','https://3d.si.edu/object/3d/project-egress-hatch-reproduction%3Ad8c62a94-4ebc-11ea-b77f-2e728ce88125'],
+  afj:['NASA Apollo 11 Flight Journal: notes inside CM-107','https://www.nasa.gov/history/afj/ap11fj/cm-107_graffiti.html'],
+  fact:['Smithsonian fact sheet: Apollo 11 Command Module Columbia','https://www.si.edu/newsdesk/factsheets/apollo-11-command-module-columbia'],
+  space:['Space.com: crew writing found by the 3D scan','https://www.space.com/31917-apollo-11-crew-moon-ship-graffiti.html'],
+  collins:[SI+': Michael Collins’ inscription','https://www.airandspace.si.edu/multimedia-gallery/3903hjpg'],
+  npr:['NPR: astronaut graffiti seen for the first time in decades','https://www.npr.org/sections/thetwo-way/2016/02/12/466477641/astronaut-graffiti-seen-for-the-first-time-in-decades'],
+  torch:['Smithsonian Torch: Graffiti in Space','https://torch.si.edu/2016/02/graffiti-in-space'],
+  mpr:['MPR News: the writings on the wall in Apollo 11','https://www.mprnews.org/story/2016/02/12/the-writings-on-the-wall-in-apollo-11'],
+  drawings:['Project Egress technical drawings, Andrew Barth (2019)',null],
+  cad:['Smithsonian: Hatch, Crew, Apollo 11: CAD Model','https://si.edu/object/3d/hatch-crew-apollo-11-cad-model%3A936d1822-b237-4431-bb3f-a1f9d39a2e90']
+};
+// Cabin stops: marker (world), camera pos, look target, fov, group where the marker shows
+const CABIN=[
+ {t:'Side Hatch',m:[82,14,14],p:[83,0,-80],l:[82,14,20],f:62,g:'cabin',x:'This is the main crew hatch. After the Apollo 1 fire in 1967, engineers designed a new hatch. The crew could open it in 3 seconds and get out in less than 30 seconds. Select Open hatch to swing it out.',s:'egress'},
+ {t:'Main Display Console',m:[85,30,-58],p:[83,-15,-110],l:[84,32,-58],f:75,g:'cabin',x:'This large, curved instrument panel goes across the cabin in front of the crew couches. The crew also wrote notes on it during the mission.',s:'afj'},
+ {t:'Docking Tunnel',m:[48,118,-112],p:[83,2,-76],l:[48,118,-112],f:60,g:'cabin',x:'This tunnel at the top of the cabin connected Columbia to the Lunar Module. Armstrong and Aldrin went through it to get into Eagle.'},
+ {t:'Side Window',m:[195,1,-39],p:[83,2,-76],l:[195,1,-39],f:55,g:'cabin',x:'The Command Module has five windows: two side windows, two rendezvous windows that face forward, and one window in the hatch.'},
+ {t:'Crew Couches',m:[83,-42,-84],p:[83,2,-76],l:[83,-100,-82],f:75,g:'cabin',x:'The crew lay on their backs in these couches for launch and re-entry. Columbia was the living area for the three astronauts for most of the mission.',s:'fact'},
+ {t:'Navigation Station',m:[125,17,-190],p:[83,2,-76],l:[100,25,-185],f:55,g:'cabin',x:'This part of the lower equipment bay held the navigation sextant, the telescope and the computer keyboard. The oval panel holds the eyepieces of the sextant and the telescope.',s:'space'},
+ {t:'Collins’ Note',m:[70,36,-178],p:[75,8,-135],l:[70,35,-179],f:45,g:'cabin',x:'After splashdown, on the way to Hawaii on the USS Hornet, Michael Collins wrote a short note on this panel. It ends: “The Best Ship to Come Down the Line. God Bless Her.” Look for the handwriting at the top left of the oval panel.',s:'collins'},
+ {t:'Lower Equipment Bay',m:[83,-5,-150],p:[70,-15,-165],l:[50,-28,-191],f:75,g:'cabin',a:'leb',x:'This area is at the feet of the crew, below the couches. When the Smithsonian team scanned it in 2016, they found writing on the walls that the museum did not know about.',s:'torch'},
+ {t:'Crew Calendar',m:[12,-30,-189],p:[40,-20,-170],l:[12,-32,-191],f:60,g:'leb',a:'leb',x:'The crew drew a calendar on the wall of the cabin. They marked off the days of the mission on it.',s:'npr'},
+ {t:'Stowage Map',m:[92,-24,-189],p:[90,-10,-160],l:[92,-25,-191],f:70,g:'leb',a:'leb',x:'This map shows where the crew stored equipment in the cabin.',s:'mpr'}
+];
+// Hatch stops (hatch scene, metres): marker, normal, orbit target, yaw, pitch, distance
+const HATCH=[
+ {t:'The Real Hatch',m:null,c:[.03,.03,.15],y:0,pi:0,d:1.6,x:'This is the real Apollo 11 crew hatch, scanned by the Smithsonian. In 2019, engineering student Andrew Barth made a CAD model of every part from the scans and archive drawings. Adam Savage and more than 40 makers then built a full-size copy for Project Egress.',s:'egress'},
+ {t:'Hatch Window',m:[.046,.095,.24],n:[0,0,1],c:[.046,.095,.2],y:0,pi:0,d:1.0,x:'This is the window in the hatch. The Project Egress drawings show it as two parts: an inner window and an outer window.',s:'drawings'},
+ {t:'Gearbox And Handle',m:[-.24,-.05,.3],n:[0,0,1],c:[-.22,-.05,.22],y:-20,pi:10,d:1.0,x:'The handle drives the gearbox. The gearbox moves a chain of rods and bell cranks that works all the latches at the same time.',s:'drawings'},
+ {t:'Latches',m:[0,-.33,.17],n:[0,0,1],c:[0,-.28,.15],y:0,pi:25,d:1.1,x:'Latches around the edge hold the hatch closed against the frame. The Project Egress model has 15 latch assemblies.',s:'drawings'},
+ {t:'Hinges',m:[.33,-.2,.2],n:[0,0,1],c:[.3,0,.15],y:40,pi:0,d:1.1,x:'Two hinges on this edge let the hatch swing out. Select Cabin, then Open hatch, to see it move.',s:'drawings'},
+ {t:'Outer Side',m:[.046,.095,-.03],n:[0,0,-1],c:[.03,.06,.05],y:180,pi:0,d:1.7,x:'This is the outer side of the hatch, with the outer window. The hatch closed the side opening in both the pressure cabin and the outer heat shield. It had to seal the cabin, protect it from heat during re-entry and keep water out after splashdown.',s:'cad'}
+];
+const SIZES={high:{i:8004596,h:1602300},low:{i:5485400,h:986332}};
+const MODELS={high:{i:'models/interior-high.glb',h:'models/hatch-high.glb'},low:{i:'models/interior-low.glb',h:'models/hatch-low.glb'}};
+let quality=store.get('apollo11-quality')||((navigator.deviceMemory&&navigator.deviceMemory<4)?'low':'high');
+
+// ---------- renderer and scenes ----------
+const canvas=$('stage');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});}
+catch(e){fail('Your browser cannot show 3D graphics (WebGL is off or not available).');throw e;}
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const cabin=new THREE.Scene(), hatchScene=new THREE.Scene();
+cabin.background=new THREE.Color(0x020203);
+const cam=new THREE.PerspectiveCamera(62,1,1,6000);
+const hcam=new THREE.PerspectiveCamera(40,1,.01,50);
+// stars seen through the windows and the open hatch
+{const n=1800,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);a.set([r*Math.cos(t)*4000,u*4000,r*Math.sin(t)*4000],i*3);}
+ g.setAttribute('position',new THREE.BufferAttribute(a,3));cabin.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xfff1dc,size:1.6,sizeAttenuation:false})));}
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const unlit=root=>root.traverse(o=>{if(o.isMesh){const map=o.material.map;o.material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide});}});
+let interior=null,hatchModel=null,hatchClone=null;
+const mount=new THREE.Group(), pivot=new THREE.Group();
+mount.position.set(82,10,26);mount.rotation.x=-31*D2R;mount.scale.setScalar(100);
+pivot.position.set(-.52,0,0);mount.add(pivot);cabin.add(mount);
+const BASE=new THREE.Matrix4().set(0,1,0,0, 1,0,0,0, 0,0,-1,0, 0,0,0,1);     // scan axes -> cabin (inner face toward the cabin)
+const SOLO=new THREE.Matrix4().set(0,-1,0,0, 1,0,0,0, 0,0,1,0, 0,0,0,1);     // scan axes -> hatch view (inner face toward +Z)
+
+// ---------- view state ----------
+let mode='cabin', idx={cabin:0,hatch:0};
+const V={pos:new THREE.Vector3(),yaw:0,pitch:0,fov:62};          // cabin first-person
+const O={c:new THREE.Vector3(),yaw:0,pitch:0,d:1.6};              // hatch orbit
+let tween=null, dirty=true, hatchOpen=false, hatchT=0, hatchAnim=null;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function aim(p,l){const d=new THREE.Vector3().subVectors(l,p).normalize();return{yaw:Math.atan2(d.x,d.z),pitch:Math.asin(THREE.MathUtils.clamp(d.y,-1,1))};}
+function go(i,instant){
+  const list=mode==='cabin'?CABIN:HATCH;i=(i+list.length)%list.length;idx[mode]=i;const s=list[i];
+  const dur=(instant||RM.matches)?0:1200;
+  if(mode==='cabin'){const p=new THREE.Vector3(...s.p),a=aim(p,new THREE.Vector3(...s.l));
+    const from={pos:V.pos.clone(),yaw:V.yaw,pitch:Math.min(Math.max(V.pitch,-88*D2R),88*D2R),fov:V.fov},to={pos:p,yaw:from.yaw+wrap(a.yaw-from.yaw),pitch:Math.max(Math.min(a.pitch,88*D2R),-88*D2R),fov:s.f};
+    tween={t0:performance.now(),dur,step:k=>{V.pos.lerpVectors(from.pos,to.pos,k);V.yaw=from.yaw+(to.yaw-from.yaw)*k;V.pitch=from.pitch+(to.pitch-from.pitch)*k;V.fov=from.fov+(to.fov-from.fov)*k;}};
+  }else{const from={c:O.c.clone(),yaw:O.yaw,pitch:O.pitch,d:O.d},ty=s.y*D2R,to={c:new THREE.Vector3(...s.c),yaw:from.yaw+wrap(ty-from.yaw),pitch:s.pi*D2R,d:s.d};
+    tween={t0:performance.now(),dur,step:k=>{O.c.lerpVectors(from.c,to.c,k);O.yaw=from.yaw+(to.yaw-from.yaw)*k;O.pitch=from.pitch+(to.pitch-from.pitch)*k;O.d=from.d+(to.d-from.d)*k;}};}
+  if(!dur){tween.step(1);tween=null;}
+  showCard();dirty=true;
+}
+function showCard(){
+  const list=mode==='cabin'?CABIN:HATCH,i=idx[mode],s=list[i],n=String(i+1).padStart(2,'0')+'/'+String(list.length).padStart(2,'0');
+  $('cardStep').textContent='Stop '+n;$('stepNum').textContent=n;$('cardTitle').textContent=s.t;$('cardText').textContent=s.x;
+  const src=$('cardSrc');src.textContent='';
+  if(s.s){const [name,url]=SRC[s.s];src.append('Source: ');if(url){const a=document.createElement('a');a.href=url;a.textContent=name;a.rel='noopener';src.append(a);}else src.append(name);}
+  document.querySelectorAll('.mk').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===i&&b.dataset.m===mode)));
+  document.querySelectorAll('#stopList button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+}
+
+// ---------- markers ----------
+const marks=$('marks');
+function buildMarks(){
+  marks.textContent='';
+  const add=(list,m)=>list.forEach((s,i)=>{if(!s.m)return;const b=document.createElement('button');b.className='mk';b.dataset.i=i;b.dataset.m=m;
+    b.setAttribute('aria-label','Stop '+(i+1)+': '+s.t);b.innerHTML='<span aria-hidden="true">'+(i+1)+'</span>';b.hidden=true;b.addEventListener('click',()=>go(i));marks.append(b);s.el=b;});
+  add(CABIN,'cabin');add(HATCH,'hatch');
+}
+const tmp=new THREE.Vector3(),nrm=new THREE.Vector3();
+function placeMarks(){
+  const w=innerWidth,h=innerHeight,c=mode==='cabin'?cam:hcam;
+  const grp=CABIN[idx.cabin].a||'cabin';
+  for(const s of CABIN){if(!s.el)continue;let show=mode==='cabin'&&s.g===grp;if(show)show=project(s.m,c,s.el,w,h);if(!show)s.el.hidden=true;}
+  for(const s of HATCH){if(!s.el)continue;let show=mode==='hatch';
+    if(show){nrm.set(...s.n);tmp.set(...s.m);show=nrm.dot(new THREE.Vector3().subVectors(hcam.position,tmp))>0;}
+    if(show)show=project(s.m,c,s.el,w,h);if(!show)s.el.hidden=true;}
+}
+function project(m,c,el,w,h){tmp.set(...m).project(c);if(tmp.z>1||tmp.z<-1)return false;const x=(tmp.x+1)/2*w,y=(1-tmp.y)/2*h;if(x<8||x>w-8||y<8||y>h-8)return false;
+  el.hidden=false;el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';return true;}
+
+// ---------- input ----------
+const ptrs=new Map();let pinch0=0,moved=false;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;tween=null;if(ptrs.size===2)pinch0=dist2();});
+canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===2){const d=dist2();if(pinch0>0)zoom(pinch0/d);pinch0=d;return;}
+  if(Math.abs(dx)+Math.abs(dy)>0){moved=true;look(dx,dy);}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012));},{passive:false});
+canvas.addEventListener('keydown',e=>{const k=e.key,s=6;
+  if(k==='ArrowLeft')look(s*8,0);else if(k==='ArrowRight')look(-s*8,0);else if(k==='ArrowUp')look(0,s*8);else if(k==='ArrowDown')look(0,-s*8);
+  else if(k==='+'||k==='=')zoom(1/1.15);else if(k==='-'||k==='_')zoom(1.15);else return;e.preventDefault();});
+function dist2(){const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;}
+function look(dx,dy){tween=null;
+  if(mode==='cabin'){const k=.0042*V.fov/60;V.yaw+=dx*k;V.pitch=THREE.MathUtils.clamp(V.pitch+dy*k,-88*D2R,88*D2R);}
+  else{O.yaw-=dx*.008;O.pitch=THREE.MathUtils.clamp(O.pitch+dy*.008,-80*D2R,80*D2R);}dirty=true;}
+function zoom(f){tween=null;if(mode==='cabin')V.fov=THREE.MathUtils.clamp(V.fov*f,18,85);else O.d=THREE.MathUtils.clamp(O.d*f,.45,4);dirty=true;}
+$('zoomIn').onclick=()=>zoom(1/1.25);$('zoomOut').onclick=()=>zoom(1.25);
+$('prev').onclick=()=>go(idx[mode]-1);$('next').onclick=()=>go(idx[mode]+1);
+$('hideCard').onclick=()=>{const c=$('card'),min=!c.classList.contains('min');c.classList.toggle('min',min);$('hideCard').textContent=min?'Show info':'Hide info';$('hideCard').setAttribute('aria-expanded',String(!min));};
+$('hatchBtn').onclick=()=>{hatchOpen=!hatchOpen;$('hatchBtn').setAttribute('aria-pressed',String(hatchOpen));$('hatchBtn').textContent=hatchOpen?'Close hatch':'Open hatch';
+  hatchAnim={t0:performance.now(),from:hatchT,to:hatchOpen?1:0,dur:RM.matches?0:1800};dirty=true;};
+function setMode(m){if(m===mode)return;mode=m;$('tabCabin').setAttribute('aria-selected',String(m==='cabin'));$('tabHatch').setAttribute('aria-selected',String(m==='hatch'));
+  $('hatchBtn').hidden=m!=='cabin';$('dock').classList.toggle('solo',m!=='cabin');$('listTitle').textContent=m==='cabin'?'Cabin Stops':'Hatch Stops';buildList();
+  canvas.setAttribute('aria-label',m==='cabin'?'3D view of the Apollo 11 Command Module cabin. Drag or use the arrow keys to look around. Use the plus and minus keys to zoom.':'3D view of the Apollo 11 crew hatch. Drag or use the arrow keys to turn it. Use the plus and minus keys to zoom.');
+  go(idx[m],true);}
+$('tabCabin').onclick=()=>setMode('cabin');$('tabHatch').onclick=()=>setMode('hatch');
+$('tabCabin').parentElement.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=mode==='cabin'?'hatch':'cabin';setMode(n);$(n==='cabin'?'tabCabin':'tabHatch').focus();e.preventDefault();}});
+function buildList(){const ol=$('stopList');ol.textContent='';(mode==='cabin'?CABIN:HATCH).forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>';b.append(s.t);b.onclick=()=>{$('listDlg').close();go(i);};li.append(b);ol.append(li);});showCard();}
+$('openList').onclick=()=>$('listDlg').showModal();$('aboutBtn').onclick=()=>$('aboutDlg').showModal();
+document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('input[name=q]').forEach(r=>{r.checked=r.value===quality;r.onchange=()=>{if(r.checked&&r.value!==quality){quality=r.value;store.set('apollo11-quality',quality);$('aboutDlg').close();loadModels();}};});
+
+// ---------- loading ----------
+function fail(msg){$('bootErr').textContent=msg+' Reload the page to try again.';$('bootErr').hidden=false;$('bootMsg').textContent='Loading stopped';}
+function loadOne(url,onp){return new Promise((res,rej)=>loader.load(url,res,e=>onp(e.loaded),rej));}
+async function loadModels(){
+  const boot=$('boot');boot.hidden=false;$('enter').hidden=true;$('bootErr').hidden=true;
+  const sz=SIZES[quality],total=sz.i+sz.h;let gotI=0,gotH=0;
+  const upd=()=>{const g=gotI+gotH;$('barFill').style.width=Math.min(100,g/total*100).toFixed(1)+'%';$('bootMsg').textContent='Loading the models '+(g/1048576).toFixed(1)+'/'+(total/1048576).toFixed(1)+' MB';};
+  try{
+    const [gi,gh]=await Promise.all([loadOne(MODELS[quality].i,b=>{gotI=b;upd();}),loadOne(MODELS[quality].h,b=>{gotH=b;upd();})]);
+    if(interior)cabin.remove(interior);if(hatchModel)pivot.remove(hatchModel);if(hatchClone)hatchScene.remove(hatchClone);
+    interior=gi.scene;unlit(interior);cabin.add(interior);
+    hatchModel=gh.scene;unlit(hatchModel);hatchModel.applyMatrix4(BASE);hatchModel.position.x+=.52;pivot.add(hatchModel);
+    hatchClone=gh.scene.clone();hatchClone.matrix.identity();hatchClone.position.set(0,0,0);hatchClone.rotation.set(0,0,0);hatchClone.scale.set(1,1,1);hatchClone.applyMatrix4(SOLO);hatchScene.add(hatchClone);
+    resize();$('barFill').style.width='100%';$('bootMsg').textContent='Ready';$('enter').hidden=false;$('enter').focus();dirty=true;
+  }catch(err){console.error(err);fail('The 3D models did not load.');}
+}
+$('enter').onclick=()=>{$('boot').hidden=true;canvas.focus({preventScroll:true});};
+
+// ---------- framing: keep the subject in the open part of the screen ----------
+const vis={cx:0,cy:0,vw:1,vh:1};
+function layout(){const w=innerWidth,h=innerHeight,top=document.querySelector('.top').getBoundingClientRect().bottom,dock=$('dock').getBoundingClientRect(),card=$('card').getBoundingClientRect();
+  const wide=innerWidth>=900;let l=0,b=dock.top;if(wide)l=card.right;else b=Math.min(b,card.top);
+  vis.cx=(l+w)/2;vis.cy=(top+b)/2;vis.vw=Math.max(80,w-l);vis.vh=Math.max(80,b-top);dirty=true;}
+function frameCam(c,nominal){const w=innerWidth,h=innerHeight,t=Math.tan(nominal*D2R/2);
+  const F=Math.min(vis.vw/(2*t*1.5),vis.vh/(2*t));c.fov=Math.min(115,2*Math.atan((h/2)/F)/D2R);
+  c.setViewOffset(w,h,w/2-vis.cx,h/2-vis.cy,w,h);}
+new ResizeObserver(layout).observe($('card'));
+// ---------- frame loop ----------
+function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='high'?2:1.25));renderer.setSize(w,h,false);cam.aspect=hcam.aspect=w/h;layout();}
+addEventListener('resize',resize);
+const dir=new THREE.Vector3();let lastHdg=-1;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(tween){const k=tween.dur?Math.min(1,(now-tween.t0)/tween.dur):1;tween.step(ease(k));if(k>=1)tween=null;dirty=true;}
+  if(hatchAnim){const k=hatchAnim.dur?Math.min(1,(now-hatchAnim.t0)/hatchAnim.dur):1;hatchT=hatchAnim.from+(hatchAnim.to-hatchAnim.from)*ease(k);pivot.rotation.y=-1.8*hatchT;if(k>=1)hatchAnim=null;dirty=true;}
+  if(!dirty)return;dirty=false;
+  if(mode==='cabin'){dir.set(Math.cos(V.pitch)*Math.sin(V.yaw),Math.sin(V.pitch),Math.cos(V.pitch)*Math.cos(V.yaw));cam.position.copy(V.pos);cam.lookAt(tmp.copy(V.pos).add(dir));frameCam(cam,V.fov);renderer.render(cabin,cam);
+    const hd=Math.round(((V.yaw/D2R)%360+360)%360);if(hd!==lastHdg){lastHdg=hd;$('hdg').textContent=String(hd).padStart(3,'0')+'°';}}
+  else{hcam.position.set(O.c.x+O.d*Math.cos(O.pitch)*Math.sin(O.yaw),O.c.y+O.d*Math.sin(O.pitch),O.c.z+O.d*Math.cos(O.pitch)*Math.cos(O.yaw));hcam.lookAt(O.c);frameCam(hcam,40);renderer.render(hatchScene,hcam);
+    const hd=Math.round(((O.yaw/D2R)%360+360)%360);if(hd!==lastHdg){lastHdg=hd;$('hdg').textContent=String(hd).padStart(3,'0')+'°';}}
+  placeMarks();
+}
+hatchScene.background=null;renderer.setClearColor(0x000000,0);
+buildMarks();buildList();resize();go(0,true);mode='hatch';go(0,true);mode='cabin';showCard();
+requestAnimationFrame(frame);loadModels();
+window.__apollo={go,setMode,state:()=>({mode,idx,V,O,hatchT})};
+}
+</script>
+<script>/* Logo goes home: clicking the logo or app name returns to the home screen. */
+(()=>{const B=".top .brand",H="#tabCabin";
+const home=()=>{try{if(H==="reload"){location.href=location.href.split("#")[0];return}
+ if(H.startsWith("hash:")){const x=H.slice(5);if(location.hash!==x)location.hash=x;else dispatchEvent(new HashChangeEvent("hashchange"))}
+ else if(H!=="top"){const t=document.querySelector(H);if(t)t.click()}}catch(e){}
+ scrollTo({top:0,behavior:"smooth"});document.querySelectorAll("main,[role=main]").forEach(m=>{if(m.scrollTop)m.scrollTop=0})};
+const tag=()=>document.querySelectorAll(B).forEach(el=>{if(el.dataset.homeLink)return;el.dataset.homeLink="1";el.style.cursor="pointer";if(!el.title)el.title="Go to the home screen";
+ if(!el.matches("a[href],button")){el.setAttribute("role","link");el.tabIndex=0;el.setAttribute("aria-label",(el.getAttribute("aria-label")||el.textContent.replace(/\s+/g," ").trim())+". Go to the home screen")}});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(B)){e.preventDefault();e.stopPropagation();home()}},true);
+document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest(B);if(el&&(e.key==="Enter"||(e.key===" "&&!el.matches("a[href]")))){e.preventDefault();e.stopPropagation();home()}},true);
+tag();new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
+</body>
+</html>
