@@ -22,7 +22,7 @@
 --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--disp:"Chakra Petch","IBM Plex Sans",sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--body);font:16px/1.5 var(--sans)}
-button{font:600 13px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--t1);background:var(--fill);border:1px solid var(--line);border-radius:0;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button{font:600 13px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--t1);background:var(--fill);border:1px solid var(--line);border-radius:0;min-height:38px;min-width:38px;padding:0 11px;cursor:pointer}
 button:hover{background:var(--hi);border-color:var(--t2)}
 button[aria-pressed=true],button[aria-selected=true]{background:var(--t1);color:var(--on);border-color:var(--t1)}
 :focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--t1)}
@@ -43,8 +43,8 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--t1);color:
 .brand h1{margin:0;font:700 15px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--t1);text-shadow:var(--glow)}
 .brand p{margin:3px 0 0}
 .tabs{display:flex;gap:2px}
-.tabs button{padding:0 16px}
-@media(max-width:420px){.brand p{display:none}.tabs button{padding:0 12px}}
+.tabs button{padding:0 13px}
+@media(max-width:420px){.brand p{display:none}.tabs button{padding:0 10px}}
 </style>
 <header class="top glass">
   <div class="brand">
@@ -70,19 +70,19 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--t1);color:
 <div id="marks"></div>
 
 <style>
-#card{position:fixed;left:8px;right:8px;bottom:calc(var(--sb) + 116px);max-height:32vh;overflow:auto;padding:14px 16px 16px;z-index:3}
+#card{position:fixed;left:8px;right:8px;bottom:calc(var(--sb) + 104px);max-height:32vh;overflow:auto;padding:14px 16px 16px;z-index:3}
 #card h2{margin:6px 0 8px;font:600 22px/1.15 var(--disp);color:var(--t1);text-wrap:balance}
 #card p{margin:0 0 10px;max-width:62ch}
 #card .src{font-size:14px;color:var(--dim);margin:0}
 #card a{color:var(--t2);text-underline-offset:3px}
 .cardtop{display:flex;align-items:center;gap:8px}
 .cardtop .lab{margin-right:auto}
-#hideCard{min-height:44px;padding:0 12px}
+#hideCard{min-height:38px;padding:0 10px}
 #card.min{max-height:none}#card.min .cbody{display:none}#card.min h2{margin-bottom:0}
-@media(min-width:900px){#card{left:16px;right:auto;top:calc(var(--st) + 84px);bottom:auto;width:380px;max-height:calc(100vh - 220px)}}
+@media(min-width:900px){#card{left:16px;right:auto;top:calc(var(--st) + 78px);bottom:auto;width:380px;max-height:calc(100vh - 220px)}}
 </style>
 <aside id="card" class="glass" aria-labelledby="cardTitle">
-  <div class="cardtop"><span class="lab" id="cardStep">Stop 01/10</span><button id="hideCard" aria-expanded="true" aria-controls="cbody">Hide info</button></div>
+  <div class="cardtop"><span class="lab" id="cardStep">Stop 01/10</span><button id="hideCard" aria-expanded="true" aria-controls="cbody">Hide Info</button></div>
   <h2 id="cardTitle" aria-live="polite">Side Hatch</h2>
   <div class="cbody" id="cbody"><p id="cardText"></p><p class="src" id="cardSrc"></p></div>
 </aside>
@@ -102,7 +102,7 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--t1);color:
   <button id="openList" aria-haspopup="dialog">Stops <span id="stepNum">01/10</span></button>
   <button id="next" aria-label="Next stop">Next &#9654;</button>
   <div class="row2">
-    <button id="hatchBtn" aria-pressed="false">Open hatch</button>
+    <button id="hatchBtn" aria-pressed="false">Open Hatch</button>
     <button id="zoomOut" aria-label="Zoom out">&minus;</button>
     <button id="zoomIn" aria-label="Zoom in">+</button>
     <button id="aboutBtn" aria-haspopup="dialog" aria-label="Info: about and settings">Info</button>
@@ -119,13 +119,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .db h3{font:600 16px/1.2 var(--disp);color:var(--t1);margin:18px 0 6px;letter-spacing:.06em}
 .db p,.db li{max-width:62ch}.db a{color:var(--t2)}
 #stopList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-#stopList button{width:100%;display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;font:500 16px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--body)}
+#stopList button{min-height:44px;width:100%;display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;font:500 16px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--body)}
 #stopList button b{font:700 14px/1 var(--disp);color:var(--t1);width:2.2em}
 #stopList button[aria-current=true]{background:var(--hi);border-color:var(--t1)}
 fieldset{border:1px solid var(--border);padding:8px 12px 12px;margin:8px 0}
 legend{padding:0 6px}
 .radios{display:flex;gap:6px;flex-wrap:wrap}
-.radios label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--fill);cursor:pointer}
+.radios label{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--fill);cursor:pointer}
 .radios input{accent-color:var(--t1);width:18px;height:18px}
 </style>
 <dialog id="listDlg" class="glass" aria-labelledby="listTitle">
@@ -144,7 +144,7 @@ legend{padding:0 6px}
       <li>Select a number in the view, or use Prev, Next and Stops, to move to a part.</li>
       <li>Select Hatch at the top to turn the real hatch around on its own.</li>
     </ul>
-    <fieldset><legend class="lab">Model detail</legend>
+    <fieldset><legend class="lab">Model Detail</legend>
       <div class="radios"><label><input type="radio" name="q" value="high"> High (9.6 MB)</label><label><input type="radio" name="q" value="low"> Low (6.5 MB)</label></div>
       <p class="src" style="margin:8px 0 0;color:var(--dim)">Use Low on older phones. The models load again when you change this.</p>
     </fieldset>
@@ -172,13 +172,13 @@ legend{padding:0 6px}
 </style>
 <div id="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
   <div class="bootbox glass">
-    <span class="lab">Phosphor 21 &middot; 3D tour</span>
+    <span class="lab">Phosphor 21 &middot; 3D Tour</span>
     <h2 id="bootTitle">Apollo XI</h2>
     <p>Go inside Columbia, the Apollo 11 Command Module. Look around the real cabin, find the crew's notes and open the hatch.</p>
     <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
     <p class="lab" id="bootMsg" role="status">Loading the cabin model&hellip;</p>
     <p id="bootErr" hidden></p>
-    <button id="enter" hidden>Enter the cabin</button>
+    <button id="enter" hidden>Enter The Cabin</button>
   </div>
 </div>
 
@@ -319,8 +319,8 @@ function look(dx,dy){tween=null;
 function zoom(f){tween=null;if(mode==='cabin')V.fov=THREE.MathUtils.clamp(V.fov*f,18,85);else O.d=THREE.MathUtils.clamp(O.d*f,.45,4);dirty=true;}
 $('zoomIn').onclick=()=>zoom(1/1.25);$('zoomOut').onclick=()=>zoom(1.25);
 $('prev').onclick=()=>go(idx[mode]-1);$('next').onclick=()=>go(idx[mode]+1);
-$('hideCard').onclick=()=>{const c=$('card'),min=!c.classList.contains('min');c.classList.toggle('min',min);$('hideCard').textContent=min?'Show info':'Hide info';$('hideCard').setAttribute('aria-expanded',String(!min));};
-$('hatchBtn').onclick=()=>{hatchOpen=!hatchOpen;$('hatchBtn').setAttribute('aria-pressed',String(hatchOpen));$('hatchBtn').textContent=hatchOpen?'Close hatch':'Open hatch';
+$('hideCard').onclick=()=>{const c=$('card'),min=!c.classList.contains('min');c.classList.toggle('min',min);$('hideCard').textContent=min?'Show Info':'Hide Info';$('hideCard').setAttribute('aria-expanded',String(!min));};
+$('hatchBtn').onclick=()=>{hatchOpen=!hatchOpen;$('hatchBtn').setAttribute('aria-pressed',String(hatchOpen));$('hatchBtn').textContent=hatchOpen?'Close Hatch':'Open Hatch';
   hatchAnim={t0:performance.now(),from:hatchT,to:hatchOpen?1:0,dur:RM.matches?0:1800};dirty=true;};
 function setMode(m){if(m===mode)return;mode=m;$('tabCabin').setAttribute('aria-selected',String(m==='cabin'));$('tabHatch').setAttribute('aria-selected',String(m==='hatch'));
   $('hatchBtn').hidden=m!=='cabin';$('dock').classList.toggle('solo',m!=='cabin');$('listTitle').textContent=m==='cabin'?'Cabin Stops':'Hatch Stops';buildList();
